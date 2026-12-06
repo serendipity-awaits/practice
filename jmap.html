@@ -26,6 +26,25 @@
   function go() {
     window.postMessage({ functionName: "callJusoroMapApi", params: params }, "*");
   }
+  // API에 선언만 되고 빠져 있는 지하철 출구 레이어를 직접 추가 (juso.go.kr처럼 ①② 출구 번호 표시)
+  // 출구 데이터(te_spsb_entrc)는 기본 지도 벡터타일에 들어 있고, 그리는 함수는 layerStyles.js에 있음
+  var entrcTries = 0;
+  var entrcTimer = setInterval(function () {
+    try {
+      if (typeof map !== "undefined" && map && typeof tileVecLayer !== "undefined" && tileVecLayer &&
+          typeof fnGetStatnEntrcVectorLayerStyle === "function") {
+        clearInterval(entrcTimer);
+        if (statnEntrcVecLayer) return;
+        statnEntrcVecLayer = new ol.layer.VectorTile({
+          source: tileVecLayer.getSource(),
+          style: function (ft, r) { return fnGetStatnEntrcVectorLayerStyle(ft, r); },
+          zIndex: 50
+        });
+        map.addLayer(statnEntrcVecLayer);
+      } else if (++entrcTries > 100) clearInterval(entrcTimer);   // 20초 지나도 지도가 없으면 포기
+    } catch (e) { clearInterval(entrcTimer); console.warn("[지하철 출구 레이어]", e); }
+  }, 200);
+
   window.addEventListener("load", function () {
     // 지도 API 초기화 시간을 조금 기다렸다가 요청 (처음 한 번 실패해도 다시 시도)
     var t = setInterval(function () { go(); if (++tries >= 2) clearInterval(t); }, 700);
