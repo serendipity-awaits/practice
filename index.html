@@ -564,13 +564,26 @@ const SIDO = { "서울특별시":"서울","부산광역시":"부산","대구광�
 // 전남광주통합특별시 → 옛 광주·전남 / 인천 제물포구(옛 중구 내륙+동구)·영종구(옛 중구 영종)·검단구(옛 서구 검단)
 const SIDO_OLD = { "전남광주통합특별시": ["광주", "전남"] };
 const SGG_OLD = { "인천|제물포구": ["중구", "동구"], "인천|영종구": ["중구"], "인천|검단구": ["서구"] };
+const SIDO_FULL_OLD = { "광주": "광주광역시", "전남": "전라남도", "인천": "인천광역시" };
 function centerPrefixes(j) {
   const out = [];
+  const renamedSido = !!SIDO_OLD[j.siNm];
   for (const sido of SIDO_OLD[j.siNm] || [SIDO[j.siNm] || j.siNm]) {
-    if (sido === "세종") { out.push("세종|"); continue; }
-    for (const sgg of [j.sggNm, ...(SGG_OLD[`${sido}|${j.sggNm}`] || [])]) out.push(`${sido}|${sgg}`);
+    if (sido === "세종") { out.push({ key: "세종|" }); continue; }
+    for (const sgg of [j.sggNm, ...(SGG_OLD[`${sido}|${j.sggNm}`] || [])])
+      out.push({ key: `${sido}|${sgg}`, old: (renamedSido || sgg !== j.sggNm) ? { sido, sgg } : null });
   }
   return out;
+}
+// 옛 이름으로 찾은 주민센터 주소는 앞부분(시도·구)을 지금 이름으로 바꾼다.
+// 옛 이름 주소는 지도 API가 찾지 못함 (예: "인천광역시 동구 인중로 635-20" → 0건)
+// 데이터 표기가 제각각이라("인천 부평구", "전라남도 함평읍 …") 시도·구를 따로 떼어 낸다.
+function renewCenterAddr(addr, j, old) {
+  if (!old) return addr;
+  let rest = addr.trim();
+  for (const s of [SIDO_FULL_OLD[old.sido], old.sido]) if (s && rest.startsWith(s)) { rest = rest.slice(s.length).trim(); break; }
+  for (const g of [old.sgg, j.sggNm]) if (g && rest.startsWith(g + " ")) { rest = rest.slice(g.length).trim(); break; }
+  return `${j.siNm} ${j.sggNm} ${rest}`;
 }
 let centersP = null;
 const loadCenters = () => centersP ||= fetch("data/centers.json").then(r => r.json()).catch(() => ({}));
@@ -579,9 +592,10 @@ async function showCenters(el, j, hdongs) {
   const prefixes = centerPrefixes(j);
   hdongs.forEach(hdong => {
     const dong = norm(hdong).replace(/[,ㆍ]/g, "");
-    const c = prefixes.map(p => centers[`${p}|${dong}`]).find(Boolean);
-    if (!c) return;
-    const [name, addr] = c;
+    const p = prefixes.find(p => centers[`${p.key}|${dong}`]);
+    if (!p) return;
+    const [name, oldAddr] = centers[`${p.key}|${dong}`];
+    const addr = renewCenterAddr(oldAddr, j, p.old);
     const row = document.createElement("div");
     row.className = "center-row";
     row.innerHTML = `<span class="lbl">주민센터</span><div><div><b>${esc(name)}</b> · ${esc(addr)}</div>` +
