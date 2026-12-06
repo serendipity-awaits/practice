@@ -588,7 +588,8 @@ function lookupCenter(centers, j, hdong) {
   const d0 = String(hdong || "").replace(/[\s,ㆍ]/g, "");
   const d1 = norm(hdong).replace(/[,ㆍ]/g, ""), d2 = norm(d1);
   const d3 = String(hdong || "").replace(/\s/g, "").replace(/[.·ㆍ]/g, "-"); // "금호2.3가동" ↔ "금호2-3가동"
-  for (const dong of [...new Set([d0, d1, d2, d3])]) {
+  const d4 = String(hdong || "").replace(/\s/g, "").replace(/[.·ㆍ]/g, "동"); // "봉명2.송정동" ↔ "봉명2동송정동"
+  for (const dong of [...new Set([d0, d1, d2, d3, d4])]) {
     const hit = lookupCenterByDong(centers, j, dong);
     if (hit) return hit;
   }
@@ -610,7 +611,8 @@ function lookupCenterByDong(centers, j, dong) {
 // 지도 검색용 주소: 층·호·건물명·괄호·두 번째 주소 등 덧붙은 글을 떼고 "…로/길 번호"까지만 쓴다.
 // 예) "대구광역시 수성구 명덕로 443-2, 2~3층" → "대구광역시 수성구 명덕로 443-2"
 function centerMapQuery(addr) {
-  const a = addr.replace(/\(.*?\)/g, " ").replace(/,.*$/, "").replace(/\s+/g, " ").trim();
+  const a = addr.replace(/\(.*?\)/g, " ").replace(/,.*$/, "").replace(/\s+/g, " ").trim()
+    .replace(/(로|길)\s+(\d+(?:번)?(?:[가-힣]길|길))/g, "$1$2"); // "김해대로 2371번길" → "김해대로2371번길"
   const m = a.match(/^(.*?(?:로|길)\s*\d+(?:-\d+)?)(?=\s|$|[^가-힣0-9-])/);
   return (m ? m[1].replace(/(로|길)(\d+(?:-\d+)?)$/, "$1 $2") : a).trim();
 }
