@@ -110,13 +110,6 @@
   .center-row + .center-row { margin-top: 14px; }
   .telblock + .telblock { margin-top: 4px; }
   .center-actions { display: flex; gap: 8px; margin-top: 12px; }
-  .subway { margin-top: 8px; font-size: 14px; color: var(--sub); }
-  .subway:empty { display: none; }
-  .subway b { color: var(--ink); }
-  .kmapbox { display: block; width: 100%; height: min(65vh, 560px); background: #eee; }
-  .kmapbox[hidden], .jmapframe[hidden] { display: none; }
-  .exittag { padding: 3px 8px; border-radius: 8px; background: #2B6CB0; color: #fff; font: 700 12px "Noto Sans KR", sans-serif;
-             white-space: nowrap; transform: translateY(-30px); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
   .mini { display: inline-flex; align-items: center; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700;
           border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink);
           text-decoration: none; cursor: pointer; white-space: nowrap; }
@@ -344,9 +337,8 @@
 </div>
 <div class="mapmodal" id="jmapModal" hidden>
   <div class="mapbox" role="dialog" aria-modal="true" aria-label="위치 보기">
-    <div class="maphead"><b id="jmapTitle">위치 보기</b><span id="jmapSub">도로명주소 지도</span>
+    <div class="maphead"><b id="jmapTitle">위치 보기</b><span>도로명주소 지도</span>
       <button type="button" class="mapx" id="jmapClose" aria-label="닫기">✕</button></div>
-    <div id="cmap" class="kmapbox" hidden></div>
     <iframe id="jmapFrame" title="위치 지도" class="jmapframe"></iframe>
   </div>
 </div>
@@ -581,14 +573,12 @@ async function showCenters(el, j, hdongs) {
     const row = document.createElement("div");
     row.className = "center-row";
     row.innerHTML = `<span class="lbl">주민센터</span><div><div><b>${esc(name)}</b> · ${esc(addr)}</div>` +
-      `<div class="subway"></div>` +
       `<div class="center-actions">` +
       `<button type="button" class="mini map">지도 보기</button>` +
       `<button type="button" class="mini addr-copy">주소 복사</button></div></div>`;
     row.querySelector(".addr-copy").onclick = () => copy(addr);
-    row.querySelector(".map").onclick = () => openCenterMap(name, addr);
+    row.querySelector(".map").onclick = () => openJmap(name, "q=" + encodeURIComponent(addr));
     el.appendChild(row);
-    showSubway(row.querySelector(".subway"), addr);
   });
 }
 
@@ -853,79 +843,9 @@ $("mapSearch").onsubmit = async e => {
 };
 $("mapQ").addEventListener("focus", () => { if ($("placeList").children.length) $("placeList").hidden = false; });
 
-// ===== 주민센터 근처 지하철역·출구 (카카오 장소 검색) =====
-const subwayCache = {};
-function findSubway(addr) {
-  if (subwayCache[addr]) return subwayCache[addr];
-  return subwayCache[addr] = loadKakao().then(places => new Promise(resolve => {
-    const S = kakao.maps.services;
-    new S.Geocoder().addressSearch(addr.replace(/\s*\(.*\)\s*$/, ""), (geo, st) => {
-      if (st !== S.Status.OK || !geo.length) return resolve(null);
-      const ll = new kakao.maps.LatLng(Number(geo[0].y), Number(geo[0].x));
-      // 1) 가장 가까운 지하철역 (반경 1.5km)
-      places.categorySearch("SW8", (stns, st2) => {
-        if (st2 !== S.Status.OK || !stns.length) return resolve({ ll });
-        const stn = stns[0];
-        const base = stn.place_name.split(" ")[0];            // "신길역 5호선" → "신길역"
-        // 2) 그 역의 출구 중 주민센터에서 가장 가까운 곳
-        places.keywordSearch(base + " 출구", (ex, st3) => {
-          const exit = st3 === S.Status.OK && ex.find(p =>
-            p.place_name.replace(/\s/g, "").startsWith(base) && /\d+(-\d+)?번\s*출구/.test(p.place_name));
-          resolve({ ll, stn, base, exit: exit || null });
-        }, { location: ll, radius: 1500, sort: S.SortBy.DISTANCE });
-      }, { location: ll, radius: 1500, sort: S.SortBy.DISTANCE });
-    });
-  }));
-}
-const walk = m => `${m >= 1000 ? (m / 1000).toFixed(1) + "km" : m + "m"} · 도보 약 ${Math.max(1, Math.round(m / 67))}분`;
-async function showSubway(el, addr) {
-  try {
-    const r = await findSubway(addr);
-    if (!r || !r.stn) return;
-    if (r.exit) {
-      const no = r.exit.place_name.match(/(\d+(-\d+)?)번\s*출구/)[1];
-      el.innerHTML = `🚇 <b>${esc(r.base)} ${esc(no)}번 출구</b>에서 ${walk(Number(r.exit.distance))}`;
-    } else {
-      el.innerHTML = `🚇 <b>${esc(r.stn.place_name)}</b>에서 ${walk(Number(r.stn.distance))}`;
-    }
-    el.title = "카카오맵 기준 직선거리, 참고용";
-  } catch (e) { console.warn("[지하철 출구]", e.message); }
-}
-
-// 주민센터 지도: 카카오 지도(출구 번호가 보이는 확대 수준)로 보여 주고, 실패하면 도로명주소 지도로
-let cmap = null, cmarks = [];
-async function openCenterMap(name, addr) {
-  let r = null;
-  try { r = await findSubway(addr); } catch (e) { console.warn("[주민센터 지도]", e.message); }
-  if (!r || !r.ll) return openJmap(name, "q=" + encodeURIComponent(addr));
-  $("jmapTitle").textContent = name;
-  $("jmapSub").textContent = "카카오 지도 · 확대하면 출구 번호가 보여요";
-  $("jmapFrame").hidden = true; $("cmap").hidden = false;
-  $("jmapModal").hidden = false;
-  if (!cmap) cmap = new kakao.maps.Map($("cmap"), { center: r.ll, level: 3 });
-  else cmap.relayout();
-  cmarks.forEach(m => m.setMap(null)); cmarks = [];
-  cmarks.push(new kakao.maps.Marker({ position: r.ll, map: cmap }));
-  cmarks.push(new kakao.maps.CustomOverlay({ position: r.ll, map: cmap, yAnchor: 0,
-    content: `<div class="placetag">${esc(name)}</div>` }));
-  const bounds = new kakao.maps.LatLngBounds(); bounds.extend(r.ll);
-  const ex = r.exit || r.stn;
-  if (ex) {
-    const ell = new kakao.maps.LatLng(Number(ex.y), Number(ex.x));
-    bounds.extend(ell);
-    cmarks.push(new kakao.maps.CustomOverlay({ position: ell, map: cmap, yAnchor: 0,
-      content: `<div class="exittag">🚇 ${esc(ex.place_name)}</div>` }));
-  }
-  // 출구가 가까우면 둘 다 보이게, 멀면 주민센터 중심으로 (지도 레벨 3 이하에서 출구 번호가 표시됨)
-  if (ex && Number(ex.distance) <= 600) cmap.setBounds(bounds, 60, 40, 40, 40);
-  else { cmap.setCenter(r.ll); cmap.setLevel(3); }
-}
-
 // ===== 위치 보기 (도로명주소 지도제공 검색 API → jmap.html 을 창 안에 표시) =====
 function openJmap(title, query) {
   $("jmapTitle").textContent = title;
-  $("jmapSub").textContent = "도로명주소 지도";
-  $("cmap").hidden = true; $("jmapFrame").hidden = false;
   $("jmapFrame").src = "jmap.html?" + query;
   $("jmapModal").hidden = false;
 }
