@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>관할 행정동 빠르게 찾기</title>
+<title>우리 집 관할 주민센터 찾기 · 관할 행정동 빠르게 찾기 | mydong.kr</title>
+<!-- 검색엔진 소유 확인: 구글 서치콘솔 / 네이버 서치어드바이저에서 받은 코드를 content에 넣고 주석을 푼다
+<meta name="google-site-verification" content="">
+<meta name="naver-site-verification" content="">
+-->
+<meta name="robots" content="index, follow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,6 +26,33 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#6A1629">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://mydong.kr/#website",
+      "url": "https://mydong.kr/",
+      "name": "우리 집 주민센터 찾기",
+      "alternateName": ["mydong.kr", "관할 행정동 빠르게 찾기"],
+      "inLanguage": "ko-KR"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://mydong.kr/#app",
+      "url": "https://mydong.kr/",
+      "name": "우리 집 관할 주민센터 찾기",
+      "description": "주소만 입력하면 관할 행정동과 주민센터(행정복지센터) 주소·전화번호·지도를 바로 알려 주는 무료 서비스입니다.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "inLanguage": "ko-KR",
+      "isPartOf": { "@id": "https://mydong.kr/#website" }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
@@ -310,7 +342,11 @@
     <h3>주민센터 가기 전 필수 확인</h3>
     <p>우리 집이 어느 동인지, 주민센터가 어디인지 궁금하셨죠?<br>관할 행정동과 주민센터 위치·전화번호를 확인해 업무를 빠르게 처리하세요.</p>
     <p>전입신고, 주택 임대차신고, 확정일자, 인감 신규 등록 및 변경은 주소지 관할 주민센터를 방문해주셔야 해요.</p>
-    <footer>주소 정보: 행정안전부 도로명주소 API · 주민센터 주소: 행정안전부 읍면동 주민센터 현황 · 전화번호: 카카오맵</footer>
+    <h3>개인정보 안내</h3>
+    <p>이 사이트는 회원가입이 없고, 검색한 주소나 위치를 <b>저장하지 않아요</b>.
+       검색한 주소는 결과를 찾기 위해 행정안전부 도로명주소 API로, 주민센터 전화번호와 지도로 찾기는 카카오맵으로 보내져요.
+       지도로 찾기에서 ‘내 위치’를 누를 때만 휴대폰 위치를 쓰고, 그 위치도 저장하지 않아요.</p>
+    <footer>주소 정보: 행정안전부 도로명주소 API · 주민센터 주소: 행정안전부 읍면동 주민센터 현황 · 전화번호: 구청 공공데이터(일부 지역)·카카오맵</footer>
   </section>
 </div>
 <div class="mapmodal" id="mapModal" hidden>
