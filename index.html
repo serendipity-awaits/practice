@@ -560,14 +560,26 @@ const SIDO = { "서울특별시":"서울","부산광역시":"부산","대구광�
   "대전광역시":"대전","울산광역시":"울산","세종특별자치시":"세종","경기도":"경기","강원특별자치도":"강원","강원도":"강원",
   "충청북도":"충북","충청남도":"충남","전북특별자치도":"전북","전라북도":"전북","전라남도":"전남",
   "경상북도":"경북","경상남도":"경남","제주특별자치도":"제주" };
+// 2026.7.1 행정체제 개편: centers.json은 개편 전 이름이라, 새 이름이면 옛 시도·구 이름으로도 찾아본다.
+// 전남광주통합특별시 → 옛 광주·전남 / 인천 제물포구(옛 중구 내륙+동구)·영종구(옛 중구 영종)·검단구(옛 서구 검단)
+const SIDO_OLD = { "전남광주통합특별시": ["광주", "전남"] };
+const SGG_OLD = { "인천|제물포구": ["중구", "동구"], "인천|영종구": ["중구"], "인천|검단구": ["서구"] };
+function centerPrefixes(j) {
+  const out = [];
+  for (const sido of SIDO_OLD[j.siNm] || [SIDO[j.siNm] || j.siNm]) {
+    if (sido === "세종") { out.push("세종|"); continue; }
+    for (const sgg of [j.sggNm, ...(SGG_OLD[`${sido}|${j.sggNm}`] || [])]) out.push(`${sido}|${sgg}`);
+  }
+  return out;
+}
 let centersP = null;
 const loadCenters = () => centersP ||= fetch("data/centers.json").then(r => r.json()).catch(() => ({}));
 async function showCenters(el, j, hdongs) {
   const centers = await loadCenters();
-  const sido = SIDO[j.siNm] || j.siNm;
-  const sgg = sido === "세종" ? "" : j.sggNm;
+  const prefixes = centerPrefixes(j);
   hdongs.forEach(hdong => {
-    const c = centers[`${sido}|${sgg}|${norm(hdong).replace(/[,ㆍ]/g, "")}`];
+    const dong = norm(hdong).replace(/[,ㆍ]/g, "");
+    const c = prefixes.map(p => centers[`${p}|${dong}`]).find(Boolean);
     if (!c) return;
     const [name, addr] = c;
     const row = document.createElement("div");
