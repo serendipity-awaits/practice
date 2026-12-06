@@ -560,28 +560,66 @@ const SIDO = { "서울특별시":"서울","부산광역시":"부산","대구광�
   "대전광역시":"대전","울산광역시":"울산","세종특별자치시":"세종","경기도":"경기","강원특별자치도":"강원","강원도":"강원",
   "충청북도":"충북","충청남도":"충남","전북특별자치도":"전북","전라북도":"전북","전라남도":"전남",
   "경상북도":"경북","경상남도":"경남","제주특별자치도":"제주" };
-// 2026.7.1 행정체제 개편: centers.json은 개편 전 이름이라, 새 이름이면 옛 시도·구 이름으로도 찾아본다.
-// 전남광주통합특별시 → 옛 광주·전남 / 인천 제물포구(옛 중구 내륙+동구)·영종구(옛 중구 영종)·검단구(옛 서구 검단)
+// 행정구역 개편: centers.json은 개편 전 이름이라, 새 이름이면 옛 시도·구 이름으로도 찾아본다.
+// 2026.7.1 전남광주통합특별시 → 옛 광주·전남 / 인천 제물포구(옛 중구 내륙+동구)·영종구(옛 중구 영종)·
+//          검단구(옛 서구 검단)·서해구(옛 서구 나머지)
+// 2026.2.1 화성시 일반구(동탄구·만세구 등) → 옛 "화성시": 구가 붙은 시는 시 이름만으로도 찾아본다.
 const SIDO_OLD = { "전남광주통합특별시": ["광주", "전남"] };
-const SGG_OLD = { "인천|제물포구": ["중구", "동구"], "인천|영종구": ["중구"], "인천|검단구": ["서구"] };
-const SIDO_FULL_OLD = { "광주": "광주광역시", "전남": "전라남도", "인천": "인천광역시" };
+const SGG_OLD = { "인천|제물포구": ["중구", "동구"], "인천|영종구": ["중구"], "인천|검단구": ["서구"], "인천|서해구": ["서구"] };
+const SIDO_FULL = {};
+for (const [full, short] of Object.entries(SIDO)) SIDO_FULL[short] ||= full;
 function centerPrefixes(j) {
   const out = [];
   const renamedSido = !!SIDO_OLD[j.siNm];
+  const city = String(j.sggNm).split(" ")[0];
   for (const sido of SIDO_OLD[j.siNm] || [SIDO[j.siNm] || j.siNm]) {
     if (sido === "세종") { out.push({ key: "세종|" }); continue; }
-    for (const sgg of [j.sggNm, ...(SGG_OLD[`${sido}|${j.sggNm}`] || [])])
+    const sggs = [j.sggNm, ...(SGG_OLD[`${sido}|${j.sggNm}`] || []), ...(city !== j.sggNm ? [city] : [])];
+    for (const sgg of sggs)
       out.push({ key: `${sido}|${sgg}`, old: (renamedSido || sgg !== j.sggNm) ? { sido, sgg } : null });
   }
   return out;
 }
+// 시도 안에 같은 이름의 행정동이 하나뿐이면, 구 이름이 바뀌었어도(아직 대응표에 없는 개편) 그 동으로 본다.
+let dongIndex = null;
+function lookupCenter(centers, j, hdong) {
+  // 명단 키는 "거제4동"이 norm에서 "거4동"이 되어 저장돼 있다. API는 "거제제4동"(→"거제4동")으로 오므로 한 번 더 norm 해 본다.
+  // 반대로 "홍제2동"처럼 이름의 "제"가 살아 있는 키도 있어, 공백만 뺀 원래 이름도 먼저 해 본다.
+  const d0 = String(hdong || "").replace(/[\s,ㆍ]/g, "");
+  const d1 = norm(hdong).replace(/[,ㆍ]/g, ""), d2 = norm(d1);
+  const d3 = String(hdong || "").replace(/\s/g, "").replace(/[.·ㆍ]/g, "-"); // "금호2.3가동" ↔ "금호2-3가동"
+  for (const dong of [...new Set([d0, d1, d2, d3])]) {
+    const hit = lookupCenterByDong(centers, j, dong);
+    if (hit) return hit;
+  }
+  return null;
+}
+function lookupCenterByDong(centers, j, dong) {
+  const p = centerPrefixes(j).find(p => centers[`${p.key}|${dong}`]);
+  if (p) return { key: `${p.key}|${dong}`, rec: centers[`${p.key}|${dong}`], old: p.old };
+  if (!dongIndex) {
+    dongIndex = {};
+    for (const k of Object.keys(centers)) { const [s, g, d] = k.split("|"); (dongIndex[`${s}|${d}`] ||= []).push(g); }
+  }
+  const hits = (SIDO_OLD[j.siNm] || [SIDO[j.siNm] || j.siNm])
+    .flatMap(sido => (dongIndex[`${sido}|${dong}`] || []).map(sgg => ({ sido, sgg })));
+  if (hits.length !== 1) return null;
+  const { sido, sgg } = hits[0];
+  return { key: `${sido}|${sgg}|${dong}`, rec: centers[`${sido}|${sgg}|${dong}`], old: { sido, sgg } };
+}
+// 지도 검색용 주소: 층·호·건물명·괄호·두 번째 주소 등 덧붙은 글을 떼고 "…로/길 번호"까지만 쓴다.
+// 예) "대구광역시 수성구 명덕로 443-2, 2~3층" → "대구광역시 수성구 명덕로 443-2"
+function centerMapQuery(addr) {
+  const a = addr.replace(/\(.*?\)/g, " ").replace(/,.*$/, "").replace(/\s+/g, " ").trim();
+  const m = a.match(/^(.*?(?:로|길)\s*\d+(?:-\d+)?)(?=\s|$|[^가-힣0-9-])/);
+  return (m ? m[1].replace(/(로|길)(\d+(?:-\d+)?)$/, "$1 $2") : a).trim();
+}
 // 옛 이름으로 찾은 주민센터 주소는 앞부분(시도·구)을 지금 이름으로 바꾼다.
 // 옛 이름 주소는 지도 API가 찾지 못함 (예: "인천광역시 동구 인중로 635-20" → 0건)
-// 데이터 표기가 제각각이라("인천 부평구", "전라남도 함평읍 …") 시도·구를 따로 떼어 낸다.
 function renewCenterAddr(addr, j, old) {
   if (!old) return addr;
   let rest = addr.trim();
-  for (const s of [SIDO_FULL_OLD[old.sido], old.sido]) if (s && rest.startsWith(s)) { rest = rest.slice(s.length).trim(); break; }
+  for (const s of [SIDO_FULL[old.sido], old.sido]) if (s && rest.startsWith(s + " ")) { rest = rest.slice(s.length).trim(); break; }
   for (const g of [old.sgg, j.sggNm]) if (g && rest.startsWith(g + " ")) { rest = rest.slice(g.length).trim(); break; }
   return `${j.siNm} ${j.sggNm} ${rest}`;
 }
@@ -589,13 +627,11 @@ let centersP = null;
 const loadCenters = () => centersP ||= fetch("data/centers.json").then(r => r.json()).catch(() => ({}));
 async function showCenters(el, j, hdongs) {
   const centers = await loadCenters();
-  const prefixes = centerPrefixes(j);
   hdongs.forEach(hdong => {
-    const dong = norm(hdong).replace(/[,ㆍ]/g, "");
-    const p = prefixes.find(p => centers[`${p.key}|${dong}`]);
-    if (!p) return;
-    const [name, oldAddr] = centers[`${p.key}|${dong}`];
-    const addr = renewCenterAddr(oldAddr, j, p.old);
+    const hit = lookupCenter(centers, j, hdong);
+    if (!hit) return;
+    const [name, oldAddr] = hit.rec;
+    const addr = renewCenterAddr(oldAddr, j, hit.old);
     const row = document.createElement("div");
     row.className = "center-row";
     row.innerHTML = `<span class="lbl">주민센터</span><div><div><b>${esc(name)}</b> · ${esc(addr)}</div>` +
@@ -603,7 +639,7 @@ async function showCenters(el, j, hdongs) {
       `<button type="button" class="mini map">지도 보기</button>` +
       `<button type="button" class="mini addr-copy">주소 복사</button></div></div>`;
     row.querySelector(".addr-copy").onclick = () => copy(addr);
-    row.querySelector(".map").onclick = () => openJmap(name, "q=" + encodeURIComponent(addr));
+    row.querySelector(".map").onclick = () => openJmap(name, "q=" + encodeURIComponent(centerMapQuery(addr)));
     el.appendChild(row);
   });
 }
@@ -636,23 +672,37 @@ function findTel(j, hdong) {
     places.keywordSearch(`${j.siNm} ${j.sggNm} ${hdong} 주민센터`, (data, status) => {
       if (status === kakao.maps.services.Status.ERROR) console.warn("[주민센터 전화] 카카오 검색 오류 — 도메인 등록/카카오맵 사용 설정 확인");
       if (status !== kakao.maps.services.Status.OK) return resolve(null);
-      const target = norm(hdong);
-      const hit = data.find(p => p.phone && norm(p.place_name).startsWith(target) &&
-                                 /주민센터|행정복지센터|사무소/.test(p.place_name) &&
-                                 p.address_name.includes(j.sggNm));
+      // "거제제4동"(API) ↔ "거제4동행정복지센터"(카카오): 숫자 앞 "제"를 모두 지워 같은 모양으로 비교
+      const telKey = s => norm(s).replace(/제+(\d)/g, "$1");
+      const target = telKey(hdong);
+      // 카카오 주소가 아직 옛 구 이름일 수 있음 (예: 화성시 동탄구 → 화성시, 인천 서해구 → 서구)
+      const sggNames = [j.sggNm, String(j.sggNm).split(" ")[0],
+        ...Object.entries(SGG_OLD).filter(([k]) => k.endsWith("|" + j.sggNm)).flatMap(([, v]) => v)];
+      const hit = data.find(p => p.phone && telKey(p.place_name).startsWith(target) &&
+                                 /주민센터|행정복지센터|행정문화센터|복지센터|사무소/.test(p.place_name) &&
+                                 sggNames.some(g => p.address_name.includes(g)));
       resolve(hit || null);
     });
   }));
 }
+// 구청이 공공데이터로 낸 공식 번호가 있으면 그것을 먼저 쓴다 (data/phones.json). 없으면 카카오맵.
+let phonesP = null;
+const loadPhones = () => phonesP ||= fetch("data/phones.json").then(r => r.json()).catch(() => ({}));
+async function officialTel(j, hdong) {
+  const [centers, phones] = await Promise.all([loadCenters(), loadPhones()]);
+  const hit = lookupCenter(centers, j, hdong);
+  const phone = hit && phones[hit.key];
+  return phone ? { phone, place_name: hit.rec[0], official: true } : null;
+}
 async function showTel(el, j, hdong, lbl, copyBtn) {
   try {
-    const p = await findTel(j, hdong);
+    const p = (await officialTel(j, hdong)) || await findTel(j, hdong);
     if (p) {
       el.textContent = "☎ " + p.phone;
       lbl.hidden = false; copyBtn.hidden = false;
       copyBtn.onclick = () => copy(p.phone);
       el.href = "tel:" + p.phone.replace(/[^0-9]/g, "");
-      el.title = p.place_name + " (카카오맵 기준, 참고용)";
+      el.title = p.place_name + (p.official ? " (구청 공공데이터 기준)" : " (카카오맵 기준, 참고용)");
     } else {
       el.textContent = "전화번호 찾기 ↗"; el.classList.add("muted");
       el.href = "https://map.kakao.com/?q=" + encodeURIComponent(`${j.sggNm} ${hdong} 주민센터`);
