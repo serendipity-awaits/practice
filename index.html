@@ -704,7 +704,7 @@ function loadKakao() {
 const norm = s => String(s || "").replace(/\s/g, "").replace(/제(\d)/g, "$1").replace(/[·.]/g, "");
 const telCache = {};
 function findTel(j, hdong) {
-  const key = j.sggNm + "|" + hdong;
+  const key = j.siNm + "|" + j.sggNm + "|" + hdong;  // 시도까지 넣어야 부산 중구 ↔ 울산 중구가 안 섞임
   if (telCache[key]) return telCache[key];
   return telCache[key] = loadKakao().then(places => new Promise(resolve => {
     places.keywordSearch(`${j.siNm} ${j.sggNm} ${hdong} 주민센터`, (data, status) => {
@@ -716,9 +716,18 @@ function findTel(j, hdong) {
       // 카카오 주소가 아직 옛 구 이름일 수 있음 (예: 화성시 동탄구 → 화성시, 인천 서해구 → 서구)
       const sggNames = [j.sggNm, String(j.sggNm).split(" ")[0],
         ...Object.entries(SGG_OLD).filter(([k]) => k.endsWith("|" + j.sggNm)).flatMap(([, v]) => v)];
-      const hit = data.find(p => p.phone && telKey(p.place_name).startsWith(target) &&
+      // 카카오 주소 첫 단어(시도)가 같은지: "경기"·"강원특별자치도"·"광주"(개편 전) 등 여러 표기를 약칭으로 맞춰 비교
+      const abbr = s => SIDO[s] || s;
+      const sidoOk = new Set([j.siNm, abbr(j.siNm), ...(SIDO_OLD[j.siNm] || [])]);
+      // "별내동주민센터 전기차충전소"처럼 주민센터 이름이 붙은 다른 시설은 뺀다
+      const notOffice = /충전소|주차장|무인민원|발급기|자치센터|자치회|정류장|교차로|화장실|ATM/;
+      const ok = data.filter(p => p.phone && telKey(p.place_name).startsWith(target) &&
                                  /주민센터|행정복지센터|행정문화센터|복지센터|사무소/.test(p.place_name) &&
+                                 !notOffice.test(p.place_name) &&
+                                 sidoOk.has(abbr(p.address_name.split(" ")[0])) &&
                                  sggNames.some(g => p.address_name.includes(g)));
+      // 본 사무소를 출장소보다 먼저 (예: "낙월면사무소" > "낙월면사무소 안마출장소"). 출장소 자체를 찾을 때는 이름이 출장소라 그대로 맞음
+      const hit = /출장소/.test(hdong) ? ok[0] : (ok.find(p => !/출장소/.test(p.place_name)) || ok[0]);
       resolve(hit || null);
     });
   }));
