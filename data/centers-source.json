@@ -1,0 +1,5 @@
+{
+  "dataset": "행정안전부_읍면동 하부행정기관 현황 (data.go.kr 15059715)",
+  "version": "20251231",
+  "note": "data/centers.json 에 반영한 원본 버전. 새 버전을 반영한 뒤 이 값을 바꾸세요. scripts/check_centers.py 가 이 값과 포털 최신 버전을 비교해요."
+}

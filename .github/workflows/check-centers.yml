@@ -1,0 +1,70 @@
+# 주민센터 명단(data.go.kr 15059715) 새 버전 확인
+# 매달 3일 오전 11시 17분(한국 시간)에 포털 최신 버전을 확인하고,
+# 새 버전이 있으면 바뀐 곳을 정리해 GitHub 이슈로 올려요.
+# 필요한 것: 저장소 Settings → Secrets and variables → Actions → DATA_GO_KR_KEY (data.go.kr 일반 인증키)
+name: 주민센터 명단 새 버전 확인
+
+on:
+  schedule:
+    - cron: "17 2 3 * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "새 버전이 없어도 시험 보고서 만들기 (지금 반영된 버전과 직전 버전 비교)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 새 버전 확인과 비교
+        id: check
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 scripts/check_centers.py --report centers-report.md ${{ inputs.force && '--force' || '' }}
+
+      - name: 실행 요약에 보고서 붙이기
+        if: hashFiles('centers-report.md') != ''
+        run: cat centers-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 보고서 파일 보관
+        if: hashFiles('centers-report.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: centers-report
+          path: centers-report.md
+
+      - name: 이슈 올리기
+        if: hashFiles('centers-report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LATEST: ${{ steps.check.outputs.latest }}
+          IS_NEW: ${{ steps.check.outputs.new_version }}
+        run: |
+          if [ "$IS_NEW" = "true" ]; then
+            title="주민센터 명단 새 버전 ${LATEST} 반영하기"
+          else
+            title="[시험] 주민센터 명단 비교 보고서 (${LATEST})"
+          fi
+          # 같은 제목의 열린 이슈가 있으면 새로 만들지 않음
+          if gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json title --jq '.[].title' | grep -Fxq "$title"; then
+            echo "이미 열린 이슈가 있어요: $title"; exit 0
+          fi
+          # 이슈 본문 한도(65,536자)를 넘으면 앞부분만 올리고 전체는 실행 기록의 첨부 파일로 안내
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          python3 - "$run_url" <<'PY'
+          import sys
+          body = open("centers-report.md", encoding="utf-8").read()
+          tail = f"\n\n---\n전체 보고서: {sys.argv[1]} (첨부 파일 centers-report)"
+          if len(body) + len(tail) > 60000:
+              body = body[:60000 - len(tail) - 40].rsplit("\n", 1)[0] + "\n\n…(길어서 줄였어요)"
+          open("issue-body.md", "w", encoding="utf-8").write(body + tail)
+          PY
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file issue-body.md
