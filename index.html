@@ -286,10 +286,8 @@
     .mapfoot { padding: 12px 14px; }
     .resbar { flex-direction: column; align-items: flex-start; }
     .wrap { padding: 24px 12px 48px; }
-    /* 예시 단추: '예시로 찾아보기' 글자는 한 줄 위에, 단추 3개는 한 줄에 나란히 */
-    .examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .examples .ex-label { grid-column: 1 / -1; }
-    .examples button { padding: 0 6px; font-size: 14px; white-space: nowrap; }
+    /* 예시 단추: 휴대폰은 첫 번째 하나만, '예시로 찾아보기' 옆에 한 줄로 */
+    .examples button:not(:first-of-type) { display: none; }
     header h1 { font-size: 23px; line-height: 1.35; word-break: keep-all; }
     header p { font-size: 14px; word-break: keep-all; margin-bottom: 16px; }
     header p small { font-size: 14px; }
