@@ -64,6 +64,8 @@
 | `index.html` | 사이트 본체 (화면, 스타일, 스크립트가 한 파일에 있음) |
 | `jmap.html` | 주민센터 위치 보기용 도로명주소 지도 페이지 (`?q=주소`로 호출) |
 | `data/centers.json` | 행정동별 주민센터 이름·주소 (`시도\|시군구\|행정동` → `[이름, 주소]`) |
+| `data/centers-source.json` | `centers.json`에 반영한 원본(읍면동 하부행정기관 현황) 버전 |
+| `scripts/check_centers.py`, `.github/workflows/check-centers.yml` | 주민센터 명단 새 버전 확인 (아래 참고) |
 | `data/phones.json` | 구청 공식 주민센터 대표전화 (`시도\|시군구\|행정동` → `"전화번호"`, `_source`에 출처) |
 | `juso.html`, `juso-hdong.html` | 예전 주소에서 새 주소(`/`)로 넘겨 주는 페이지 |
 | `CNAME` | GitHub Pages 사용자 도메인 (`mydong.kr`) |
@@ -102,6 +104,16 @@ API 승인키는 등록한 도메인(`mydong.kr`)에서만 동작해요. 다른 
   ```
 
   단, API 키가 `mydong.kr`에 묶여 있어서 `localhost`에서는 주소 검색·카카오 기능이 동작하지 않을 수 있어요.
+
+## 주민센터 명단 새 버전 확인
+
+주민센터 이름·주소 원본(공공데이터포털 [행정안전부_읍면동 하부행정기관 현황](https://www.data.go.kr/data/15059715/fileData.do))은 1년에 한 번 새 버전이 올라와요.
+
+- GitHub Actions가 **매달 3일** 포털에 새 버전이 있는지 확인해요.
+- 새 버전이 있으면 지난번 반영한 버전과 비교해 **새로 생김·없어짐·이름 바뀜·주소 바뀜**을 정리하고, 지금 사이트 값과 함께 **GitHub 이슈**로 올려요.
+- `data/centers.json`에는 원본에 직접 고친 주소가 섞여 있어서 자동으로 덮어쓰지 않아요. 이슈를 보고 필요한 곳만 고친 뒤 `data/centers-source.json`의 `version`을 새 버전으로 바꿔요.
+- 필요한 설정: 저장소 **Settings → Secrets and variables → Actions**에 `DATA_GO_KR_KEY`(data.go.kr 일반 인증키)를 등록해요. 키는 사이트에 넣지 않아요.
+- 시험해 보기: **Actions → 주민센터 명단 새 버전 확인 → Run workflow**에서 "시험 보고서 만들기"를 켜고 실행하면, 지금 반영된 버전과 그 직전 버전을 비교한 보고서가 이슈로 올라와요.
 
 ## 알아 두면 좋은 점
 
