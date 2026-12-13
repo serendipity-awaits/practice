@@ -336,8 +336,9 @@
   @media (max-width: 640px) { .guide { margin-top: 28px; padding-top: 22px; } }
   /* 안내 글은 제목만 보이고, 누르면 펼쳐짐 */
   .guide ol { margin-bottom: 16px; }
-  .guide details { border-top: 1px solid var(--line); }
-  .guide details:last-of-type { border-bottom: 1px solid var(--line); }
+  .guide details { border-bottom: 1px solid var(--line); }
+  .guide ol + details, .guide :not(details) + details { border-top: 1px solid var(--line); margin-top: 22px; }
+  .guide ol + details { margin-top: 0; }
   .guide summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 4px 4px;
                    font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
   .guide summary::-webkit-details-marker { display: none; }
@@ -420,20 +421,19 @@
       <p>우리 집이 어느 동인지, 주민센터가 어디인지 궁금하셨죠?<br>관할 행정동과 주민센터 위치·전화번호를 확인해 업무를 빠르게 처리하세요.</p>
       <p>행정구역 개편이나 청사 이전 등 실시간 정보 업데이트가 미반영될 수 있으니, 공식 지자체 웹사이트 또는 카카오·네이버 지도를 한번 더 확인하시기를 권장드립니다.</p>
     </details>
-    <details>
-      <summary>이 사이트에 대해</summary>
-      <p>이 사이트는 정부나 지자체가 운영하는 공식 사이트가 아니며, 공개된 공공데이터로 만든 개인 서비스입니다.</p>
-    </details>
-    <details>
-      <summary>자료 정확성 검사</summary>
-      <ul>
-        <li>전화번호: 시·구·군청이 공공데이터포털에 올린 주민센터 전화번호 파일 58개(1,003곳)를 카카오맵 번호와 하나씩 비교했어요. 팩스나 직원 직통번호가 나오던 곳을 바로잡아, 지금 1,124곳은 구청 공식 대표번호로 보여 드려요.</li>
-        <li>오래된 자료(2024년), 행정구역 개편 전 번호, 두 동에 같은 번호가 적힌 경우처럼 확실하지 않은 21곳은 넣지 않았어요.</li>
-        <li>행정구역 개편 지역(전남광주통합특별시, 인천 제물포구·영종구·서해구 등)의 주소도 관할 주민센터가 맞게 나오는지 확인했어요.</li>
-      </ul>
-      <p><b>최근 검사일: 2026년 12월 11일</b></p>
-      <p class="src">자료 기준 · 주소: 행정안전부 도로명주소 API(실시간) · 주민센터 주소: 행정안전부 읍면동 주민센터 현황(2025년 12월 31일 기준) · 전화번호: 구청 공공데이터(2025~2026년 자료, 일부 지역)·나머지는 카카오맵(참고용)</p>
-    </details>
+    <h3>이 사이트에 대해</h3>
+    <p>이 사이트는 정부나 지자체가 운영하는 공식 사이트가 아니며, 공개된 공공데이터로 만든 개인 서비스입니다.</p>
+    <div class="report">
+      <a class="report-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfbdSeFjPNW1QtNEamuiY-4aLEK56pwpt0lGmoKvZ-z3juseQ/viewform" target="_blank" rel="noopener" aria-label="피드백·오류 신고하기 (구글 설문지, 새 창)">📝 피드백·오류 신고하기</a>
+    </div>
+    <h3>자료 정확성 검사</h3>
+    <ul>
+      <li>전화번호: 시·구·군청이 공공데이터포털에 올린 주민센터 전화번호 파일 58개(1,003곳)를 카카오맵 번호와 하나씩 비교했어요. 팩스나 직원 직통번호가 나오던 곳을 바로잡아, 지금 1,124곳은 구청 공식 대표번호로 보여 드려요.</li>
+      <li>오래된 자료(2024년), 행정구역 개편 전 번호, 두 동에 같은 번호가 적힌 경우처럼 확실하지 않은 21곳은 넣지 않았어요.</li>
+      <li>행정구역 개편 지역(전남광주통합특별시, 인천 제물포구·영종구·서해구 등)의 주소도 관할 주민센터가 맞게 나오는지 확인했어요.</li>
+    </ul>
+    <p><b>최근 검사일: 2026년 12월 11일</b></p>
+    <p class="src">자료 기준 · 주소: 행정안전부 도로명주소 API(실시간) · 주민센터 주소: 행정안전부 읍면동 주민센터 현황(2025년 12월 31일 기준) · 전화번호: 구청 공공데이터(2025~2026년 자료, 일부 지역)·나머지는 카카오맵(참고용)</p>
     <details>
       <summary>개인정보 안내</summary>
       <p>이 사이트는 회원가입이 없고, 검색한 주소나 위치를 <b>저장하지 않아요</b>.
@@ -442,9 +442,6 @@
       <p>검색하면 결과를 공유할 수 있게 주소창 링크에 검색어가 붙어요(예: mydong.kr/?q=세종대로+209). 그래서 검색어가 내 브라우저 방문 기록에 남고, 그 링크를 열 때 이 사이트를 올려 둔 서버(GitHub Pages)에도 전달돼요.</p>
       <p>피드백·오류 신고로 보내 주신 내용은 구글 설문지에 저장되며, 사진을 첨부해주신 경우에만 구글 계정 이름·이메일도 함께 기록됩니다.</p>
     </details>
-    <div class="report">
-      <a class="report-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfbdSeFjPNW1QtNEamuiY-4aLEK56pwpt0lGmoKvZ-z3juseQ/viewform" target="_blank" rel="noopener" aria-label="피드백·오류 신고하기 (구글 설문지, 새 창)">📝 피드백·오류 신고하기</a>
-    </div>
   </section>
   </main>
 </div>
