@@ -102,6 +102,22 @@
 
   .resbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 18px 4px 12px; }
   .resbar #msg { margin: 0; }
+  .qclear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%;
+            background: transparent; color: var(--sub); font-size: 22px; line-height: 1; cursor: pointer; }
+  .qclear:hover { background: var(--chip); color: var(--ink); }
+  .qclear[hidden] { display: none; }
+  .qwrap:has(.qclear:not([hidden])) #q { padding-right: 52px; }
+  .nw { white-space: nowrap; }
+  .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 2px 0; font-size: 14px; color: var(--sub); }
+  .examples[hidden] { display: none; }
+  .examples button { min-height: 44px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink);
+            background: var(--card); border: 1px solid var(--line); border-radius: 22px; cursor: pointer; }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .noresult { margin: 6px 4px 0; padding: 16px 18px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); word-break: keep-all; }
+  .noresult[hidden] { display: none; }
+  .noresult h2 { margin: 0 0 8px; font-size: 18px; font-weight: 900; color: var(--ink); }
+  .noresult ul { margin: 0 0 12px; padding-left: 20px; font-size: 15px; line-height: 1.7; }
+  .noresult .mapfind { margin: 0; }
   .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 15px; color: var(--sub); }
   .sort[hidden] { display: none; }
   .sort label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; cursor: pointer; }
@@ -327,9 +343,15 @@
   <form id="f">
     <div class="qwrap">
       <input type="text" id="q" aria-label="주소 검색" placeholder="도로명주소, 건물명 또는 지번 (예: 세종대로 209)" autofocus>
+      <button type="button" class="qclear" id="qClear" aria-label="검색어 지우기" hidden>×</button>
     </div>
     <button class="btn">검색</button>
   </form>
+  <div class="examples" id="examples">예시로 찾아보기
+    <button type="button" data-q="세종대로 209">세종대로 209</button>
+    <button type="button" data-q="세종로 77-6">세종로 77-6</button>
+    <button type="button" data-q="정부서울청사">정부서울청사</button>
+  </div>
   <button type="button" class="mapfind" id="mapOpen"><span class="pin">📍</span> 주소를 모르면 <b>지도로 찾기</b></button>
 
   <div class="resbar">
@@ -340,6 +362,15 @@
       <label><input type="radio" name="sort" value="road"> 도로명 포함</label>
       <label><input type="radio" name="sort" value="location"> 지번 포함</label>
     </div>
+  </div>
+  <div class="noresult" id="noRes" hidden>
+    <h2>이렇게 다시 찾아보세요</h2>
+    <ul>
+      <li>도로명과 건물번호를 띄어 써 보세요 <span class="nw">(예: 세종대로 209)</span></li>
+      <li>아파트·건물 이름만 넣어 보세요 <span class="nw">(예: 정부서울청사)</span></li>
+      <li>지번은 동 이름과 함께 넣어 보세요 <span class="nw">(예: 세종로 77-6)</span></li>
+    </ul>
+    <button type="button" class="mapfind" id="mapOpen2"><span class="pin">📍</span> 주소를 모르면 <b>지도로 찾기</b></button>
   </div>
   <div id="list"></div>
   <div id="pager"></div>
@@ -457,6 +488,7 @@ async function call(path, params) {
 // ===== 주소 검색 =====
 async function search(keyword, page) {
   curKeyword = keyword; curPage = page;
+  $("noRes").hidden = true; $("examples").hidden = true;
   setMsg("검색 중…");
   try {
     const r = await call("addrLinkApiJsonp.do", {
@@ -521,8 +553,9 @@ function render(r) {
            ? "지도에서 고른 위치예요 · 도로명주소가 없는 곳이라 지번 기준으로 보여드려요"
            : `도로명주소가 없는 지번이에요 · 지번 위치 기준으로 보여드려요${total > 1 ? ` (${total}곳)` : ""}`)
        : total ? `검색 결과 ${total.toLocaleString()}건`
-       : "검색 결과가 없습니다. 주소를 다시 확인하시거나, 아래 [지도로 찾기]로 위치를 골라 보세요.");
-  document.querySelector(".sort").hidden = !total || fromMap;
+       : "검색 결과가 없습니다.");
+  $("noRes").hidden = total > 0;
+  document.querySelector(".sort").hidden = total < 2 || fromMap;
   $("resNotice").hidden = $("resReport").hidden = !total;
 
   // 입력한 주소와 정확히 일치하는 결과를 맨 앞에, 나머지는 '유사 결과'로 구분
@@ -922,7 +955,8 @@ document.querySelectorAll(".report-btn").forEach(a => a.addEventListener("click"
 document.querySelector("header h1 .home").onclick = e => {
   e.preventDefault();
   $("q").value = ""; $("list").innerHTML = ""; $("pager").innerHTML = ""; setMsg(""); document.querySelector(".sort").hidden = true;
-  $("resNotice").hidden = $("resReport").hidden = true;
+  $("resNotice").hidden = $("resReport").hidden = $("noRes").hidden = true;
+  $("examples").hidden = false; $("qClear").hidden = true;
   curKeyword = ""; curPage = 1;
   const def = document.querySelector('input[name="sort"][value="none"]'); if (def) def.checked = true;
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -934,6 +968,15 @@ const PH_PC = "도로명주소, 건물명 또는 지번 (예: 세종대로 209)"
 const mqMobile = matchMedia("(max-width: 640px)");
 const setPh = () => { $("q").placeholder = mqMobile.matches ? PH_MOBILE : PH_PC; };
 setPh(); mqMobile.addEventListener("change", setPh);
+
+// 검색어 지우기(×): 글자가 있을 때만 보이고, 누르면 비운 뒤 검색창에 커서
+const syncClear = () => { $("qClear").hidden = !$("q").value; };
+$("q").addEventListener("input", syncClear);
+$("qClear").onclick = () => { $("q").value = ""; syncClear(); $("q").focus(); };
+// 예시 주소: 누르면 검색창에 넣고 바로 검색
+document.querySelectorAll("#examples button").forEach(b => b.onclick = () => { $("q").value = b.dataset.q; syncClear(); search(b.dataset.q, 1); });
+// 결과 없음 상자 안의 지도로 찾기
+$("mapOpen2").onclick = () => $("mapOpen").click();
 
 document.querySelectorAll('input[name="sort"]').forEach(r =>
   r.onchange = () => { if (curKeyword) search(curKeyword, 1); });
@@ -993,7 +1036,7 @@ $("mapUse").onclick = () => {
   if (!mapPick) return;
   mapFallback = mapRegion ? { source: "map", keyword: mapPick, items: [Object.assign({ jibun: mapPickJibun || mapPick }, mapRegion)] } : null;
   closeMap();
-  $("q").value = mapPick;
+  $("q").value = mapPick; syncClear();
   search(mapPick, 1);
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
