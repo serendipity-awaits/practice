@@ -344,7 +344,7 @@
   <div id="list"></div>
   <div id="pager"></div>
   <div class="report" id="resReport" hidden>
-    <a class="report-btn" href="#">📧 피드백·오류 신고하기</a>
+    <a class="report-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfbdSeFjPNW1QtNEamuiY-4aLEK56pwpt0lGmoKvZ-z3juseQ/viewform" target="_blank" rel="noopener" aria-label="피드백·오류 신고하기 (구글 설문지, 새 창)">📝 피드백·오류 신고하기</a>
     <small>틀린 정보를 알려 주시면 고칠게요</small>
   </div>
 
@@ -376,7 +376,7 @@
     <h3>이 사이트에 대해</h3>
     <p>이 사이트는 정부나 지자체가 운영하는 공식 사이트가 아니며, 공개된 공공데이터로 만든 개인 서비스입니다.</p>
     <div class="report">
-      <a class="report-btn" href="#">📧 피드백·오류 신고하기</a>
+      <a class="report-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfbdSeFjPNW1QtNEamuiY-4aLEK56pwpt0lGmoKvZ-z3juseQ/viewform" target="_blank" rel="noopener" aria-label="피드백·오류 신고하기 (구글 설문지, 새 창)">📝 피드백·오류 신고하기</a>
     </div>
     <footer>자료 기준 · 주소: 행정안전부 도로명주소 API(실시간) · 주민센터 주소: 행정안전부 읍면동 주민센터 현황(2025년 12월 31일 기준) · 전화번호: 구청 공공데이터(2025~2026년 자료, 일부 지역)·나머지는 카카오맵(참고용)</footer>
   </section>
@@ -896,13 +896,14 @@ async function initDetail(j, box, juris) {
   sHo.onchange = showFull;
 }
 
-// 피드백·오류 신고: 메일 앱을 열고, 검색한 주소와 화면에 나온 행정동·전화번호를 미리 적어 둔다
+// 피드백·오류 신고: 구글 설문지를 새 창으로 열고, "검색한 주소" 칸에 검색어와 화면에 나온 행정동·전화번호를 미리 채운다
+const FEEDBACK_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfbdSeFjPNW1QtNEamuiY-4aLEK56pwpt0lGmoKvZ-z3juseQ/viewform";
 document.querySelectorAll(".report-btn").forEach(a => a.addEventListener("click", () => {
+  if (!curKeyword) { a.href = FEEDBACK_FORM; return; }
   const dongs = [...document.querySelectorAll("#list .card-head .ch-dong b")].map(b => b.textContent.trim()).slice(0, 3);
   const tels = [...document.querySelectorAll("#list a.tel")].map(t => t.textContent.replace("☎", "").trim()).filter(t => /\d/.test(t)).slice(0, 3);
-  const body = (curKeyword ? `검색한 주소: ${curKeyword}\n화면에 나온 관할 행정동: ${dongs.join(", ") || "-"}\n화면에 나온 전화번호: ${tels.join(", ") || "-"}\n\n` : "") +
-    "틀린 내용이나 의견을 적어 주세요:\n";
-  a.href = "mailto:" + ["yjkwon1993", "gmail.com"].join("@") + "?subject=" + encodeURIComponent("[mydong.kr] 피드백·오류 신고") + "&body=" + encodeURIComponent(body);
+  const info = [dongs.join(", "), tels.join(", ")].filter(Boolean).join(" / ");
+  a.href = FEEDBACK_FORM + "?usp=pp_url&entry.1828028735=" + encodeURIComponent(curKeyword + (info ? ` (화면: ${info})` : ""));
 }));
 
 // 제목을 누르면 처음 화면으로 (검색어·결과·정렬 초기화 후 검색창에 커서)
