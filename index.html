@@ -896,14 +896,24 @@ async function initDetail(j, box, juris) {
   sHo.onchange = showFull;
 }
 
-// 피드백·오류 신고: 구글 설문지를 새 창으로 열고, "검색한 주소" 칸에 검색어와 화면에 나온 행정동·전화번호를 미리 채운다
+// 피드백·오류 신고: 구글 설문지를 열고, "검색한 주소" 칸에 검색어와 화면에 나온 행정동·전화번호를 미리 채운다
+// 컴퓨터에서는 화면 오른쪽 위에 작은 창으로, 휴대폰이나 팝업이 막힌 브라우저에서는 새 탭으로 연다
 const FEEDBACK_FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfbdSeFjPNW1QtNEamuiY-4aLEK56pwpt0lGmoKvZ-z3juseQ/viewform";
-document.querySelectorAll(".report-btn").forEach(a => a.addEventListener("click", () => {
-  if (!curKeyword) { a.href = FEEDBACK_FORM; return; }
-  const dongs = [...document.querySelectorAll("#list .card-head .ch-dong b")].map(b => b.textContent.trim()).slice(0, 3);
-  const tels = [...document.querySelectorAll("#list a.tel")].map(t => t.textContent.replace("☎", "").trim()).filter(t => /\d/.test(t)).slice(0, 3);
-  const info = [dongs.join(", "), tels.join(", ")].filter(Boolean).join(" / ");
-  a.href = FEEDBACK_FORM + "?usp=pp_url&entry.1828028735=" + encodeURIComponent(curKeyword + (info ? ` (화면: ${info})` : ""));
+const wideScreen = matchMedia("(min-width: 641px) and (pointer: fine)");
+document.querySelectorAll(".report-btn").forEach(a => a.addEventListener("click", e => {
+  let url = FEEDBACK_FORM;
+  if (curKeyword) {
+    const dongs = [...document.querySelectorAll("#list .card-head .ch-dong b")].map(b => b.textContent.trim()).slice(0, 3);
+    const tels = [...document.querySelectorAll("#list a.tel")].map(t => t.textContent.replace("☎", "").trim()).filter(t => /\d/.test(t)).slice(0, 3);
+    const info = [dongs.join(", "), tels.join(", ")].filter(Boolean).join(" / ");
+    url += "?usp=pp_url&entry.1828028735=" + encodeURIComponent(curKeyword + (info ? ` (화면: ${info})` : ""));
+  }
+  a.href = url;
+  if (!wideScreen.matches) return;                       // 휴대폰: 새 탭
+  const w = 540, h = Math.min(820, screen.availHeight - 80);
+  const left = Math.max(0, window.screenX + window.outerWidth - w - 24), top = window.screenY + 60;
+  const win = window.open(url, "mydongFeedback", `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
+  if (win) { e.preventDefault(); win.opener = null; win.focus(); }   // 팝업이 막히면 새 탭으로
 }));
 
 // 제목을 누르면 처음 화면으로 (검색어·결과·정렬 초기화 후 검색창에 커서)
