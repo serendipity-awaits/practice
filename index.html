@@ -80,7 +80,7 @@
   header h1 .home { color: inherit; text-decoration: none; }
   header h1 .home:hover { opacity: .85; }
   header p { margin: 6px 0 22px; color: var(--sub); font-size: 15px; font-weight: 500; }
-  header p small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--sub); opacity: .9; word-break: keep-all; }
+  header p small { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--sub); opacity: .9; word-break: keep-all; }
 
   form { display: flex; gap: 10px; }
   .qwrap { flex: 1; min-width: 0; position: relative; display: flex; }
@@ -89,7 +89,7 @@
     color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 14px; outline: none;
   }
   #q:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-  #q::placeholder { color: #b9a691; font-weight: 500; }
+  #q::placeholder { color: var(--sub); font-weight: 500; }
   .btn {
     font: inherit; font-weight: 900; border: 0; border-radius: 12px; cursor: pointer;
     background: var(--accent); color: #fff; transition: background .15s;
@@ -98,27 +98,27 @@
   form .btn { padding: 0 28px; font-size: 18px; }
   .btn.ghost { background: var(--chip); color: var(--ink); }
   .btn.ghost:hover { background: #e8d7bf; }
-  .btn.sm { padding: 8px 14px; font-size: 14px; }
+  .btn.sm { min-height: 44px; padding: 8px 14px; font-size: 15px; }
 
   .resbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 18px 4px 12px; }
   .resbar #msg { margin: 0; }
-  .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; color: var(--sub); }
+  .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 15px; color: var(--sub); }
   .sort[hidden] { display: none; }
-  .sort label { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; cursor: pointer; }
+  .sort label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; cursor: pointer; }
   .sort label:has(input:checked) { color: var(--accent-dark); }
-  .sort input { accent-color: var(--accent); width: 14px; height: 14px; margin: 0; cursor: pointer; }
+  .sort input { accent-color: var(--accent); width: 22px; height: 22px; margin: 0; cursor: pointer; }
   /* 정확히 일치한 주소 표시 */
   .match { display: inline-block; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px;
-           background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: -0.01em; }
+           background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
   .card.exact { border: 2px solid var(--accent); }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
                margin: 0 -22px 18px; padding: 7px 22px; background: var(--accent); color: #F7F0E2; }
-  .card-head .ch-dong { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; }
-  .card-head .ch-dong b { font-size: 15px; font-weight: 900; color: #fff; margin-left: 4px; }
+  .card-head .ch-dong { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+  .card-head .ch-dong b { font-size: 16px; font-weight: 900; color: #fff; margin-left: 4px; }
   .warn { margin: -4px 0 16px; padding: 10px 14px; border-radius: 10px; background: #FBF1DC; border: 1px solid #E9CF9A;
           color: #5A3E14; font-size: 14px; font-weight: 500; line-height: 1.55; word-break: keep-all; }
   .warn b { font-weight: 700; color: var(--accent-dark); }
-  .card-head .match { margin: 0; padding: 2px 9px; font-size: 11px; background: #F7F2E4; color: var(--accent); }
+  .card-head .match { margin: 0; padding: 2px 9px; font-size: 14px; background: #F7F2E4; color: var(--accent); }
   .similar-head { display: flex; align-items: center; gap: 10px; margin: 22px 4px 10px; font-size: 14px; font-weight: 700; color: var(--sub); }
   .similar-head::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   #msg { margin: 12px 4px 10px; color: var(--sub); font-size: 15px; }
@@ -132,23 +132,23 @@
   .addr { flex: 1; min-width: 0; }
   .road { display: flex; gap: 10px; align-items: baseline; font-size: 22px; font-weight: 700; line-height: 1.45; word-break: keep-all; }
   .road + .road { margin-top: 8px; }
-  .road .lbl { flex-shrink: 0; width: 54px; text-align: center; font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 8px;
-               background: var(--chip); color: var(--sub); position: relative; top: -2px; }
+  .road .lbl { flex-shrink: 0; width: 62px; text-align: center; font-size: 14px; font-weight: 700; padding: 3px 0; border-radius: 8px;
+               background: var(--chip); color: #5e4a3a; position: relative; top: -2px; }
   .center { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; word-break: keep-all; }
-  .center .lbl { flex-shrink: 0; width: 54px; text-align: center; font-size: 12px; font-weight: 700; padding: 3px 0;
+  .center .lbl { flex-shrink: 0; width: 62px; text-align: center; font-size: 14px; font-weight: 700; padding: 3px 0;
                  border-radius: 8px; background: var(--accent-soft); color: var(--accent-dark); }
   .center b { font-weight: 700; }
   .center-row { display: flex; gap: 10px; align-items: baseline; }
   .center-row + .center-row { margin-top: 14px; }
   .telblock + .telblock { margin-top: 4px; }
   .center-actions { display: flex; gap: 8px; margin-top: 12px; }
-  .mini { display: inline-flex; align-items: center; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700;
+  .mini { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; font: inherit; font-size: 15px; font-weight: 700;
           border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink);
           text-decoration: none; cursor: pointer; white-space: nowrap; }
   .mini:hover { border-color: var(--accent); color: var(--accent); }
   .mini.map { color: var(--accent-dark); }
   .center:empty { display: none; }
-  .meta { margin-top: 10px; padding-left: 64px; color: #3C3C3C; font-size: 17px; font-weight: 500; line-height: 1.6; }
+  .meta { margin-top: 10px; padding-left: 72px; color: #3C3C3C; font-size: 17px; font-weight: 500; line-height: 1.6; }
   .meta b { color: var(--ink); font-weight: 700; margin-right: 4px; }
   .meta i { font-style: normal; margin: 0 8px; color: var(--line); }
 
@@ -156,23 +156,23 @@
     flex-shrink: 0; min-width: 170px; text-align: center; padding: 12px 16px;
     background: var(--accent-soft); border: 2px solid #E3D3B1; border-radius: 14px;
   }
-  .hdong small { display: block; font-size: 12px; font-weight: 700; color: var(--accent-dark); }
+  .hdong small { display: block; font-size: 14px; font-weight: 700; color: var(--accent-dark); }
   .hdong strong { display: block; margin-top: 2px; font-size: 24px; font-weight: 900; color: var(--accent); }
-  .hdong em { display: block; font-style: normal; font-size: 13px; font-weight: 700; color: #3A2F2A; margin-top: 2px; }
-  .tel { display: inline-block; margin-top: 8px; padding: 5px 12px; border-radius: 999px; background: #fff;
-         color: var(--accent-dark); font-size: 15px; font-weight: 700; text-decoration: none; border: 1px solid #E3D3B1; }
+  .hdong em { display: block; font-style: normal; font-size: 15px; font-weight: 700; color: #3A2F2A; margin-top: 2px; }
+  .tel { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; margin-top: 8px; padding: 6px 18px; border-radius: 999px; background: #fff;
+         color: var(--accent-dark); font-size: 18px; font-weight: 700; text-decoration: none; border: 1px solid #E3D3B1; }
   .tel:hover { background: var(--accent); color: #fff; }
-  .rel { margin-top: 4px; padding-left: 64px; font-size: 16px; color: #3C3C3C; line-height: 1.5; word-break: keep-all; }
+  .rel { margin-top: 4px; padding-left: 72px; font-size: 16px; color: #3C3C3C; line-height: 1.5; word-break: keep-all; }
   .rel b { color: var(--ink); font-weight: 700; margin-right: 6px; }
-  .tel.muted { color: var(--sub); border-color: var(--line); font-size: 13px; font-weight: 500; }
+  .tel.muted { color: var(--sub); border-color: var(--line); font-size: 15px; font-weight: 500; }
   .tel:empty { display: none; }
   .tel-head { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
   .tel-lbl { font-size: 15px; font-weight: 900; color: var(--accent-dark); }
   .tel-lbl[hidden], .tel-copy[hidden] { display: none; }
   .telrow { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; }
   .telrow .tel { margin-top: 4px; }
-  .tel-copy { padding: 3px 8px; font-size: 11px; font-weight: 500; border-radius: 6px;
-              background: transparent; color: var(--sub); border: 1px solid var(--line); }
+  .tel-copy { min-height: 44px; padding: 0 14px; font-size: 14px; font-weight: 700; border-radius: 8px;
+              background: #fff; color: var(--ink); border: 1px solid var(--line); }
   .tel-copy:hover { background: #fff; color: var(--ink); }
 
   .actions { display: flex; gap: 8px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
@@ -183,7 +183,7 @@
   .detail { margin-top: 14px; padding: 16px; border-radius: 14px; background: #fff; border: 1px dashed var(--line); }
   .detail[hidden] { display: none; }
   .selects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .selects label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin: 0 0 4px 4px; }
+  .selects label { display: block; font-size: 14px; font-weight: 700; color: var(--sub); margin: 0 0 4px 4px; }
   select {
     width: 100%; padding: 12px 38px 12px 14px; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink);
     background: #fffdf9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236A1629' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
@@ -197,7 +197,7 @@
   }
   .full span { flex: 1; word-break: keep-all; }
   .full[hidden] { display: none; }
-  .note { margin-top: 8px; font-size: 13px; color: var(--sub); font-weight: 500; }
+  .note { margin-top: 8px; font-size: 14px; color: var(--sub); font-weight: 500; }
 
   #pager { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; color: var(--sub); }
   /* 지도로 찾기 */
@@ -214,8 +214,8 @@
             background: var(--card); border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
   .maphead { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; background: var(--accent); color: #F7F2E4; }
   .maphead b { font-size: 17px; font-weight: 900; color: #fff; }
-  .maphead span { flex: 1; font-size: 13px; }
-  .mapx { border: 0; background: none; color: #fff; font-size: 18px; cursor: pointer; padding: 0 4px; }
+  .maphead span { flex: 1; font-size: 14px; }
+  .mapx { min-width: 44px; min-height: 44px; border: 0; background: none; color: #fff; font-size: 22px; cursor: pointer; padding: 0 4px; }
   .mapwrap { position: relative; }
   .mapsearch { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); }
   .mapsearch input { flex: 1; min-width: 0; padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 500;
@@ -234,14 +234,14 @@
   .placelist li:last-child { border-bottom: 0; }
   .placelist li:hover { background: #FBF6EC; }
   .placelist b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
-  .placelist small { font-size: 12px; color: var(--sub); }
+  .placelist small { font-size: 14px; color: var(--sub); }
   .placelist .empty { color: var(--sub); cursor: default; font-size: 14px; }
   .placetag { padding: 4px 10px; border-radius: 8px; background: var(--accent); color: #fff; font: 700 12px "Noto Sans KR", sans-serif;
               white-space: nowrap; transform: translateY(-34px); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
   #map { width: 100%; height: min(60vh, 520px); background: #eee; }
   .mapfoot { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line); }
   .mapaddr { flex: 1; font-size: 15px; font-weight: 700; color: var(--ink); word-break: keep-all; line-height: 1.45; }
-  .mapaddr small { display: block; font-size: 12px; font-weight: 500; color: var(--sub); }
+  .mapaddr small { display: block; font-size: 14px; font-weight: 500; color: var(--sub); }
   .mapfoot .btn { padding: 12px 18px; font-size: 15px; white-space: nowrap; }
   .mapfoot .btn:disabled { opacity: .45; cursor: default; }
 
@@ -254,11 +254,11 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media (max-width: 640px) {
-    .mslabel { flex-basis: 100%; font-size: 13px; }
+    .mslabel { flex-basis: 100%; font-size: 14px; }
     .mapsearch input { font-size: 14px; padding: 9px 10px; }
-    .mapsearch .btn, .gpsbtn { padding: 0 10px; font-size: 13px; }
-    .warn { font-size: 13px; padding: 9px 12px; }
-    .mapfind { font-size: 13px; padding: 10px 11px; }
+    .mapsearch .btn, .gpsbtn { padding: 0 10px; font-size: 14px; min-height: 44px; }
+    .warn { font-size: 14px; padding: 9px 12px; }
+    .mapfind { font-size: 15px; padding: 11px 11px; }
     .maphead span { display: none; }
     .maphead { justify-content: space-between; }
     .mapmodal { padding: 10px; }
@@ -267,7 +267,7 @@
     .wrap { padding: 24px 12px 48px; }
     header h1 { font-size: 23px; line-height: 1.35; word-break: keep-all; }
     header p { font-size: 14px; word-break: keep-all; margin-bottom: 16px; }
-    header p small { font-size: 12px; }
+    header p small { font-size: 14px; }
     #q { font-size: 17px; padding: 14px 14px; }
     /* 휴대폰: 안내 문구를 검색창 폭에 딱 맞게 한 줄로 (화면 폭에 따라 크기 자동 조절) */
     #q::placeholder { font-size: min(17px, calc((100vw - 133px) * 0.059)); font-weight: 500; letter-spacing: 0; }
@@ -281,16 +281,16 @@
     .hdong strong { font-size: 28px; }
 
     .road { font-size: 18px; gap: 8px; }
-    .road .lbl, .center .lbl { width: 46px; font-size: 12px; }
-    .meta, .rel { padding-left: 54px; }
+    .road .lbl, .center .lbl { width: 58px; font-size: 14px; }
+    .meta, .rel { padding-left: 66px; }
     .meta { font-size: 16px; }
     .rel { font-size: 15px; }
-    .center { font-size: 14px; }
+    .center { font-size: 15px; }
     .center-row { gap: 8px; }
     .center-actions .mini { flex: 1; justify-content: center; }
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .actions .btn { padding: 11px 8px; font-size: 14px; }
+    .actions .btn { padding: 11px 8px; font-size: 15px; }
     .actions .detail-btn, .actions .no-ho { grid-column: 1 / -1; text-align: center; }
     .selects { grid-template-columns: 1fr; }
   }
@@ -300,7 +300,8 @@
   .guide h3 { margin: 22px 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
   .guide p, .guide li { margin: 0; font-size: 14px; line-height: 1.75; word-break: keep-all; }
   .guide ol { margin: 0; padding-left: 20px; }
-  .guide footer { margin-top: 28px; font-size: 12px; color: var(--sub); }
+  .guide footer { margin-top: 28px; font-size: 14px; color: var(--sub); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 </head>
 <body>
@@ -310,9 +311,10 @@
     <p>주소지 관할 주민센터를 여기서 바로 확인하세요.<small>전입신고 · 임대차신고 · 확정일자 · 인감 신규 등록 및 수정은 주소지 관할 주민센터에서만 가능해요!</small></p>
   </header>
 
+  <main id="main">
   <form id="f">
     <div class="qwrap">
-      <input type="text" id="q" placeholder="도로명주소, 건물명 또는 지번 (예: 세종대로 209)" autofocus>
+      <input type="text" id="q" aria-label="주소 검색" placeholder="도로명주소, 건물명 또는 지번 (예: 세종대로 209)" autofocus>
     </div>
     <button class="btn">검색</button>
   </form>
@@ -320,6 +322,7 @@
 
   <div class="resbar">
     <div id="msg"></div>
+    <div id="srMsg" class="sr-only" role="status" aria-live="polite"></div>
     <div class="sort" role="radiogroup" aria-label="정렬" title="입력한 키워드가 선택한 항목에 포함되는 주소가 먼저 나오고, 도로명주소 순으로 정렬돼요." hidden>
       <label><input type="radio" name="sort" value="none" checked> 정확도순</label>
       <label><input type="radio" name="sort" value="road"> 도로명 포함</label>
@@ -348,6 +351,7 @@
        지도로 찾기에서 ‘내 위치’를 누를 때만 휴대폰 위치를 쓰고, 그 위치도 저장하지 않아요.</p>
     <footer>주소 정보: 행정안전부 도로명주소 API · 주민센터 주소: 행정안전부 읍면동 주민센터 현황 · 전화번호: 구청 공공데이터(일부 지역)·카카오맵</footer>
   </section>
+  </main>
 </div>
 <div class="mapmodal" id="mapModal" hidden>
   <div class="mapbox" role="dialog" aria-modal="true" aria-label="지도로 주소 찾기">
@@ -450,7 +454,7 @@ async function jibunLookup(keyword) {
     }));
   } catch (e) { console.warn("[지번 위치 찾기]", e.message); return []; }
 }
-function setMsg(t, err) { const m = $("msg"); m.textContent = t; m.className = err ? "err" : ""; }
+function setMsg(t, err) { const m = $("msg"); m.textContent = t; m.className = err ? "err" : ""; $("srMsg").textContent = t; }
 
 // 입력한 검색어가 이 결과의 도로명주소·지번주소·건물명과 정확히 같은지
 // (앞에 시·구 이름이 붙어 있어도 됨: "서울 중구 세종대로 110" → 세종대로 110 과 일치)
@@ -548,9 +552,9 @@ function render(r) {
       </div>
       <div class="detail" hidden>
         <div class="selects">
-          <div><label>동</label><select class="s-dong" disabled><option>불러오는 중…</option></select></div>
-          <div><label>층</label><select class="s-floor" disabled><option>층 선택</option></select></div>
-          <div><label>호</label><select class="s-ho" disabled><option>호 선택</option></select></div>
+          <div><label>동</label><select class="s-dong" aria-label="동 선택" disabled><option>불러오는 중…</option></select></div>
+          <div><label>층</label><select class="s-floor" aria-label="층 선택" disabled><option>층 선택</option></select></div>
+          <div><label>호</label><select class="s-ho" aria-label="호 선택" disabled><option>호 선택</option></select></div>
         </div>
         <div class="full" hidden><span></span><button type="button" class="btn sm full-copy">복사</button></div>
         <div class="note"></div>
@@ -576,6 +580,11 @@ function render(r) {
     };
     list.appendChild(card);
   });
+  // 화면낭독기: 결과 건수와 첫 결과의 관할 행정동을 함께 읽어 준다
+  if (ordered.length) {
+    const first = String(ordered[0].j.hemdNm || "").split(",").map(x => x.trim().split(/\s+/).pop()).filter(Boolean);
+    if (first.length) $("srMsg").textContent = `${$("msg").textContent}. 관할 행정동 ${first.join(", ")}`;
+  }
 
   const pages = Math.ceil(total / PER_PAGE);
   if (pages > 1) {
@@ -750,16 +759,19 @@ async function showTel(el, j, hdong, lbl, copyBtn) {
       copyBtn.onclick = () => copy(p.phone);
       el.href = "tel:" + p.phone.replace(/[^0-9]/g, "");
       el.title = p.place_name + (p.official ? " (구청 공공데이터 기준)" : " (카카오맵 기준, 참고용)");
+      el.setAttribute("aria-label", `${p.place_name} 대표전화 ${p.phone}, 전화 걸기`);
+      copyBtn.setAttribute("aria-label", `${p.place_name} 전화번호 복사`);
     } else {
       el.textContent = "전화번호 찾기 ↗"; el.classList.add("muted");
       el.href = "https://map.kakao.com/?q=" + encodeURIComponent(`${j.sggNm} ${hdong} 주민센터`);
-      el.target = "_blank";
+      el.target = "_blank"; el.setAttribute("aria-label", `${hdong} 주민센터 전화번호 카카오맵에서 찾기 (새 창)`);
     }
   } catch (e) {
     console.warn("[주민센터 전화]", e.message);
     el.textContent = "전화번호 찾기 ↗"; el.classList.add("muted");
     el.href = "https://map.kakao.com/?q=" + encodeURIComponent(`${j.sggNm} ${hdong} 주민센터`);
     el.target = "_blank"; el.title = e.message;
+    el.setAttribute("aria-label", `${hdong} 주민센터 전화번호 카카오맵에서 찾기 (새 창)`);
   }
 }
 
