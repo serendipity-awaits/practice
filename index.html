@@ -102,6 +102,10 @@
 
   .resbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 18px 4px 12px; }
   .resbar #msg { margin: 0; }
+  /* 검색 전(안내 글도 결과도 없을 때)에는 결과 줄 자리를 비우지 않음 */
+  .resbar:has(#msg:empty):has(.share[hidden]):has(.sort[hidden]) { margin: 0; }
+  .msgrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .mini.share[hidden] { display: none; }
   .qclear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; border-radius: 50%;
             background: transparent; color: var(--sub); font-size: 22px; line-height: 1; cursor: pointer; }
   .qclear:hover { background: var(--chip); color: var(--ink); }
@@ -110,6 +114,7 @@
   .nw { white-space: nowrap; }
   .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 2px 0; font-size: 14px; color: var(--sub); }
   .examples[hidden] { display: none; }
+  .examples .ex-label { margin-right: 2px; }
   .examples button { min-height: 44px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink);
             background: var(--card); border: 1px solid var(--line); border-radius: 22px; cursor: pointer; }
   .examples button:hover { border-color: var(--accent); color: var(--accent); }
@@ -281,6 +286,10 @@
     .mapfoot { padding: 12px 14px; }
     .resbar { flex-direction: column; align-items: flex-start; }
     .wrap { padding: 24px 12px 48px; }
+    /* 예시 단추: '예시로 찾아보기' 글자는 한 줄 위에, 단추 3개는 한 줄에 나란히 */
+    .examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .examples .ex-label { grid-column: 1 / -1; }
+    .examples button { padding: 0 6px; font-size: 14px; white-space: nowrap; }
     header h1 { font-size: 23px; line-height: 1.35; word-break: keep-all; }
     header p { font-size: 14px; word-break: keep-all; margin-bottom: 16px; }
     header p small { font-size: 14px; }
@@ -322,7 +331,21 @@
             color: #5A3E14; font-size: 14px; font-weight: 500; line-height: 1.55; word-break: keep-all; }
   .notice[hidden], .report[hidden] { display: none; }
   .report { margin: 18px 4px 0; text-align: center; font-size: 14px; color: var(--sub); word-break: keep-all; }
-  .guide .report { text-align: left; margin: 10px 0 0; }
+  .guide .report { text-align: left; margin: 20px 0 0; }
+  #pager:empty { margin: 0; }
+  @media (max-width: 640px) { .guide { margin-top: 28px; padding-top: 22px; } }
+  /* 안내 글은 제목만 보이고, 누르면 펼쳐짐 */
+  .guide ol { margin-bottom: 16px; }
+  .guide details { border-top: 1px solid var(--line); }
+  .guide details:last-of-type { border-bottom: 1px solid var(--line); }
+  .guide summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 4px 4px;
+                   font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
+  .guide summary::-webkit-details-marker { display: none; }
+  .guide summary::after { content: "▾"; flex-shrink: 0; font-size: 14px; color: var(--sub); transition: transform .15s; }
+  .guide details[open] summary::after { transform: rotate(180deg); }
+  .guide summary:hover { color: var(--accent); }
+  .guide details > :not(summary) { margin-left: 4px; margin-right: 4px; }
+  .guide details > :last-child { margin-bottom: 16px; }
   .report-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 12px;
                 border: 2px solid var(--accent); background: #fff; color: var(--accent-dark); font-size: 15px; font-weight: 700; text-decoration: none; }
   .report-btn:hover { background: var(--accent); color: #fff; }
@@ -347,7 +370,7 @@
     </div>
     <button class="btn">검색</button>
   </form>
-  <div class="examples" id="examples">예시로 찾아보기
+  <div class="examples" id="examples"><span class="ex-label">예시로 찾아보기</span>
     <button type="button" data-q="세종대로 209">세종대로 209</button>
     <button type="button" data-q="세종로 77-6">세종로 77-6</button>
     <button type="button" data-q="정부서울청사">정부서울청사</button>
@@ -355,7 +378,7 @@
   <button type="button" class="mapfind" id="mapOpen"><span class="pin">📍</span> 주소를 모르면 <b>지도로 찾기</b></button>
 
   <div class="resbar">
-    <div id="msg"></div>
+    <div class="msgrow"><div id="msg"></div><button type="button" class="mini share" id="shareBtn" hidden>🔗 결과 링크 공유</button></div>
     <div id="srMsg" class="sr-only" role="status" aria-live="polite"></div>
     <div class="sort" role="radiogroup" aria-label="정렬" title="입력한 키워드가 선택한 항목에 포함되는 주소가 먼저 나오고, 도로명주소 순으로 정렬돼요." hidden>
       <label><input type="radio" name="sort" value="none" checked> 정확도순</label>
@@ -387,30 +410,41 @@
       <li>검색 결과 오른쪽(휴대폰은 위쪽)에 <b>관할 행정동</b>과 <b>주민센터 대표전화</b>가 바로 나와요.</li>
       <li>아파트·오피스텔·빌라 등은 <b>상세주소(동·층·호)</b>까지 골라 전체 주소를 복사할 수 있어요.</li>
     </ol>
-    <h3>법정동과 행정동은 달라요</h3>
-    <p>주소에 적힌 동(예: 신길동)은 <b>법정동</b>이고, 주민센터를 나누는 기준은 <b>행정동</b>(예: 신길제1동, 영등포본동)이에요.
-       같은 법정동이라도 행정동이 달라 관할 주민센터가 다를 수 있으니, 방문 전에 꼭 확인하세요.</p>
-    <h3>주민센터 가기 전 필수 확인</h3>
-    <p>우리 집이 어느 동인지, 주민센터가 어디인지 궁금하셨죠?<br>관할 행정동과 주민센터 위치·전화번호를 확인해 업무를 빠르게 처리하세요.</p>
-    <p>행정구역 개편이나 청사 이전 등 실시간 정보 업데이트가 미반영될 수 있으니, 공식 지자체 웹사이트 또는 카카오·네이버 지도를 한번 더 확인하시기를 권장드립니다.</p>
-    <h3>이 사이트에 대해</h3>
-    <p>이 사이트는 정부나 지자체가 운영하는 공식 사이트가 아니며, 공개된 공공데이터로 만든 개인 서비스입니다.</p>
+    <details>
+      <summary>법정동과 행정동은 달라요</summary>
+      <p>주소에 적힌 동(예: 신길동)은 <b>법정동</b>이고, 주민센터를 나누는 기준은 <b>행정동</b>(예: 신길제1동, 영등포본동)이에요.
+         같은 법정동이라도 행정동이 달라 관할 주민센터가 다를 수 있으니, 방문 전에 꼭 확인하세요.</p>
+    </details>
+    <details>
+      <summary>주민센터 가기 전 필수 확인</summary>
+      <p>우리 집이 어느 동인지, 주민센터가 어디인지 궁금하셨죠?<br>관할 행정동과 주민센터 위치·전화번호를 확인해 업무를 빠르게 처리하세요.</p>
+      <p>행정구역 개편이나 청사 이전 등 실시간 정보 업데이트가 미반영될 수 있으니, 공식 지자체 웹사이트 또는 카카오·네이버 지도를 한번 더 확인하시기를 권장드립니다.</p>
+    </details>
+    <details>
+      <summary>이 사이트에 대해</summary>
+      <p>이 사이트는 정부나 지자체가 운영하는 공식 사이트가 아니며, 공개된 공공데이터로 만든 개인 서비스입니다.</p>
+    </details>
+    <details>
+      <summary>자료 정확성 검사</summary>
+      <ul>
+        <li>전화번호: 시·구·군청이 공공데이터포털에 올린 주민센터 전화번호 파일 58개(1,003곳)를 카카오맵 번호와 하나씩 비교했어요. 팩스나 직원 직통번호가 나오던 곳을 바로잡아, 지금 1,124곳은 구청 공식 대표번호로 보여 드려요.</li>
+        <li>오래된 자료(2024년), 행정구역 개편 전 번호, 두 동에 같은 번호가 적힌 경우처럼 확실하지 않은 21곳은 넣지 않았어요.</li>
+        <li>행정구역 개편 지역(전남광주통합특별시, 인천 제물포구·영종구·서해구 등)의 주소도 관할 주민센터가 맞게 나오는지 확인했어요.</li>
+      </ul>
+      <p><b>최근 검사일: 2026년 12월 11일</b></p>
+      <p class="src">자료 기준 · 주소: 행정안전부 도로명주소 API(실시간) · 주민센터 주소: 행정안전부 읍면동 주민센터 현황(2025년 12월 31일 기준) · 전화번호: 구청 공공데이터(2025~2026년 자료, 일부 지역)·나머지는 카카오맵(참고용)</p>
+    </details>
+    <details>
+      <summary>개인정보 안내</summary>
+      <p>이 사이트는 회원가입이 없고, 검색한 주소나 위치를 <b>저장하지 않아요</b>.
+         검색한 주소는 결과를 찾기 위해 행정안전부 도로명주소 API로, 주민센터 전화번호와 지도로 찾기는 카카오맵으로 보내져요.
+         지도로 찾기에서 ‘내 위치’를 누를 때만 휴대폰 위치를 쓰고, 그 위치도 저장하지 않아요.</p>
+      <p>검색하면 결과를 공유할 수 있게 주소창 링크에 검색어가 붙어요(예: mydong.kr/?q=세종대로+209). 그래서 검색어가 내 브라우저 방문 기록에 남고, 그 링크를 열 때 이 사이트를 올려 둔 서버(GitHub Pages)에도 전달돼요.</p>
+      <p>피드백·오류 신고로 보내 주신 내용은 구글 설문지에 저장되며, 사진을 첨부해주신 경우에만 구글 계정 이름·이메일도 함께 기록됩니다.</p>
+    </details>
     <div class="report">
       <a class="report-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSfbdSeFjPNW1QtNEamuiY-4aLEK56pwpt0lGmoKvZ-z3juseQ/viewform" target="_blank" rel="noopener" aria-label="피드백·오류 신고하기 (구글 설문지, 새 창)">📝 피드백·오류 신고하기</a>
     </div>
-    <h3>자료 정확성 검사</h3>
-    <ul>
-      <li>전화번호: 시·구·군청이 공공데이터포털에 올린 주민센터 전화번호 파일 58개(1,003곳)를 카카오맵 번호와 하나씩 비교했어요. 팩스나 직원 직통번호가 나오던 곳을 바로잡아, 지금 1,124곳은 구청 공식 대표번호로 보여 드려요.</li>
-      <li>오래된 자료(2024년), 행정구역 개편 전 번호, 두 동에 같은 번호가 적힌 경우처럼 확실하지 않은 21곳은 넣지 않았어요.</li>
-      <li>행정구역 개편 지역(전남광주통합특별시, 인천 제물포구·영종구·서해구 등)의 주소도 관할 주민센터가 맞게 나오는지 확인했어요.</li>
-    </ul>
-    <p><b>최근 검사일: 2026년 12월 11일</b></p>
-    <p class="src">자료 기준 · 주소: 행정안전부 도로명주소 API(실시간) · 주민센터 주소: 행정안전부 읍면동 주민센터 현황(2025년 12월 31일 기준) · 전화번호: 구청 공공데이터(2025~2026년 자료, 일부 지역)·나머지는 카카오맵(참고용)</p>
-    <h3>개인정보 안내</h3>
-    <p>이 사이트는 회원가입이 없고, 검색한 주소나 위치를 <b>저장하지 않아요</b>.
-       검색한 주소는 결과를 찾기 위해 행정안전부 도로명주소 API로, 주민센터 전화번호와 지도로 찾기는 카카오맵으로 보내져요.
-       지도로 찾기에서 ‘내 위치’를 누를 때만 휴대폰 위치를 쓰고, 그 위치도 저장하지 않아요.</p>
-    <p>피드백·오류 신고로 보내 주신 내용은 구글 설문지에 저장되며, 사진을 첨부해주신 경우에만 구글 계정 이름·이메일도 함께 기록됩니다.</p>
   </section>
   </main>
 </div>
@@ -471,8 +505,10 @@ function jsonp(url) {
     const cb = "jusoCb_" + Date.now() + Math.floor(Math.random() * 1e6);
     const s = document.createElement("script");
     const done = () => { delete window[cb]; s.remove(); };
-    window[cb] = data => { done(); resolve(typeof data === "string" ? JSON.parse(data) : data); };
-    s.onerror = () => { done(); reject(new Error("네트워크 오류")); };
+    // 응답이 15초 넘게 없으면 실패로 처리 (늦게 온 응답은 빈 함수가 받아서 무시)
+    const timer = setTimeout(() => { done(); window[cb] = () => {}; reject(Object.assign(new Error("timeout"), { code: "TIMEOUT" })); }, 15000);
+    window[cb] = data => { clearTimeout(timer); done(); resolve(typeof data === "string" ? JSON.parse(data) : data); };
+    s.onerror = () => { clearTimeout(timer); done(); reject(Object.assign(new Error("network"), { code: "NETWORK" })); };
     s.src = url + "&callback=" + cb;
     document.body.appendChild(s);
   });
@@ -480,14 +516,34 @@ function jsonp(url) {
 async function call(path, params) {
   const qs = Object.entries(params).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&");
   const r = (await jsonp(API + path + "?" + qs + "&resultType=json")).results;
-  if (r.common.errorCode !== "0") throw new Error(r.common.errorMessage);
+  if (r.common.errorCode !== "0") throw Object.assign(new Error(r.common.errorMessage), { code: r.common.errorCode });
   return r;
 }
 
+// 주소 API 오류를 쉬운 말로 바꾸기. tip: true 이면 '이렇게 다시 찾아보세요' 상자도 함께 보여 줌
+const ERR_TEXT = {
+  E0005: ["검색어를 입력해 주세요.", true],
+  E0006: ["주소를 조금 더 자세히 입력해 주세요. 시·도 이름만으로는 찾을 수 없어요. (예: 세종대로 209)", true],
+  E0008: ["두 글자 이상 입력해 주세요.", true],
+  E0009: ["글자와 숫자를 섞어 주소로 입력해 주세요. (예: 세종대로 209)", true],
+  E0010: ["검색어가 너무 길어요. 도로명과 건물번호만 넣어 보세요. (예: 세종대로 209)", true],
+  E0011: ["숫자가 너무 많아요. 도로명과 건물번호만 넣어 보세요. (예: 세종대로 209)", true],
+  E0012: ["특수문자나 숫자만으로는 찾을 수 없어요. 도로명이나 동 이름을 함께 넣어 주세요.", true],
+  E0013: ["검색어에 쓸 수 없는 단어가 들어 있어요. 주소만 입력해 주세요.", true],
+  E0015: ["결과가 너무 많아요. 시·구 이름이나 건물번호를 더 넣어 보세요.", true],
+  TIMEOUT: ["주소 검색 응답이 늦어지고 있어요. 잠시 후 다시 검색해 주세요."],
+  NETWORK: ["인터넷 연결이 끊겼거나 주소 검색 서버에 접속할 수 없어요. 잠시 후 다시 검색해 주세요."],
+};
+const friendlyErr = e => ERR_TEXT[e && e.code] || ["주소 검색 서버에 잠시 문제가 생겼어요. 잠시 후 다시 검색해 주세요."];
+
 // ===== 주소 검색 =====
-async function search(keyword, page) {
+// fromHistory: 뒤로가기·공유 링크로 들어온 검색이면 주소창 기록을 새로 쌓지 않음
+let searchSeq = 0;   // 검색할 때마다 1씩 늘려서, 늦게 도착한 예전 검색 결과는 버림
+async function search(keyword, page, fromHistory) {
   curKeyword = keyword; curPage = page;
-  $("noRes").hidden = true; $("examples").hidden = true;
+  const seq = ++searchSeq;
+  if (!fromHistory) setUrl(keyword, page);
+  $("noRes").hidden = true; $("examples").hidden = true; $("shareBtn").hidden = true;
   setMsg("검색 중…");
   try {
     const r = await call("addrLinkApiJsonp.do", {
@@ -498,11 +554,20 @@ async function search(keyword, page) {
     if (r.common.errorCode === "0" && !Number(r.common.totalCount) && !(mapFallback && mapFallback.keyword === keyword)) {
       setMsg("도로명주소가 없는 지번인지 확인 중…");
       const items = await jibunLookup(keyword);
-      if (curKeyword !== keyword) return;           // 그새 다른 검색을 했으면 무시
+      if (seq !== searchSeq) return;           // 그새 다른 검색을 했거나 처음 화면으로 갔으면 무시
       mapFallback = items.length ? { source: "jibun", keyword, items } : null;
     }
+    if (seq !== searchSeq) return;
     render(r);
-  } catch (e) { setMsg("오류: " + e.message, true); }
+  } catch (e) {
+    if (seq !== searchSeq) return;
+    console.warn("[주소 검색]", e.code, e.message);
+    const [text, tip] = friendlyErr(e);
+    $("list").innerHTML = ""; $("pager").innerHTML = ""; document.querySelector(".sort").hidden = true;
+    $("resNotice").hidden = $("resReport").hidden = true;
+    setMsg(text, true);
+    $("noRes").hidden = !tip;
+  }
 }
 // 지번(예: 원삼면 두창리 1684-2) → 카카오 주소 검색으로 행정동 찾기 (최대 5곳)
 async function jibunLookup(keyword) {
@@ -556,6 +621,7 @@ function render(r) {
   $("noRes").hidden = total > 0;
   document.querySelector(".sort").hidden = total < 2 || fromMap;
   $("resNotice").hidden = $("resReport").hidden = !total;
+  $("shareBtn").hidden = !total;
 
   // 입력한 주소와 정확히 일치하는 결과를 맨 앞에, 나머지는 '유사 결과'로 구분
   const rows = (r.juso || []).map(j => ({ j, exact: isExact(curKeyword, j) }));
@@ -637,7 +703,7 @@ function render(r) {
     else probeDetail(j).then(pr => {
       if (pr.hasHo) { status.remove(); btn.hidden = false; }
       else { status.classList.remove("loading"); status.textContent = "등록된 상세주소가 없습니다."; }
-    }, e => { status.classList.remove("loading"); status.textContent = "상세주소 조회 오류: " + e.message; });
+    }, e => { status.classList.remove("loading"); status.textContent = "상세주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; });
     btn.onclick = () => {
       box.hidden = !box.hidden;
       btn.textContent = box.hidden ? "상세주소(동·층·호) 보기 ▾" : "상세주소 접기 ▴";
@@ -902,7 +968,7 @@ async function initDetail(j, box, juris) {
         fillHo();
       }
       if (!rows.some(r => r.hoNm)) note.textContent = "등록된 상세주소가 없습니다.";
-    } catch (e) { fill(sFloor, "오류", []); note.textContent = "상세주소 오류: " + e.message; }
+    } catch (e) { fill(sFloor, "불러오지 못했어요", []); note.textContent = "상세주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; }
   };
 
   try {
@@ -917,8 +983,8 @@ async function initDetail(j, box, juris) {
       else { fill(sFloor, "동을 먼저 선택하세요", []); }
     }
   } catch (e) {
-    sDong.innerHTML = `<option>오류</option>`; sDong.disabled = true;
-    note.textContent = "상세주소 오류: " + e.message;
+    sDong.innerHTML = `<option>불러오지 못했어요</option>`; sDong.disabled = true;
+    note.textContent = "상세주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
   }
 
   sDong.onchange = () => {
@@ -950,16 +1016,48 @@ document.querySelectorAll(".report-btn").forEach(a => a.addEventListener("click"
   if (win) { e.preventDefault(); win.opener = null; win.focus(); }   // 팝업이 막히면 새 탭으로
 }));
 
-// 제목을 누르면 처음 화면으로 (검색어·결과·정렬 초기화 후 검색창에 커서)
+// 처음 화면으로 (검색어·결과·정렬 초기화)
+function resetHome() {
+  $("q").value = ""; $("list").innerHTML = ""; $("pager").innerHTML = ""; setMsg(""); document.querySelector(".sort").hidden = true;
+  $("resNotice").hidden = $("resReport").hidden = $("noRes").hidden = $("shareBtn").hidden = true;
+  $("examples").hidden = false; $("qClear").hidden = true;
+  curKeyword = ""; curPage = 1; searchSeq++;
+  const def = document.querySelector('input[name="sort"][value="none"]'); if (def) def.checked = true;
+}
+// 제목을 누르면 처음 화면으로, 검색창에 커서
 document.querySelector("header h1 .home").onclick = e => {
   e.preventDefault();
-  $("q").value = ""; $("list").innerHTML = ""; $("pager").innerHTML = ""; setMsg(""); document.querySelector(".sort").hidden = true;
-  $("resNotice").hidden = $("resReport").hidden = $("noRes").hidden = true;
-  $("examples").hidden = false; $("qClear").hidden = true;
-  curKeyword = ""; curPage = 1;
-  const def = document.querySelector('input[name="sort"][value="none"]'); if (def) def.checked = true;
+  resetHome(); setUrl("", 1);
   window.scrollTo({ top: 0, behavior: "smooth" });
   $("q").focus();
+};
+
+// ===== 검색 결과 링크 (mydong.kr/?q=세종대로+209) =====
+// 검색할 때마다 주소창을 바꿔서, 링크 공유·새로고침·뒤로가기가 되게 함
+function urlFor(q, page) {
+  if (!q) return location.pathname;
+  return location.pathname + "?q=" + encodeURIComponent(q).replace(/%20/g, "+") + (page > 1 ? "&p=" + page : "");
+}
+function setUrl(q, page) {
+  const url = urlFor(q, page);
+  if (url !== location.pathname + location.search) history.pushState({ q, page }, "", url);
+}
+function searchFromUrl() {
+  const sp = new URLSearchParams(location.search), q = (sp.get("q") || "").trim();
+  if (q.length < 2) { resetHome(); return false; }
+  $("q").value = q; syncClear();
+  search(q, Math.max(1, parseInt(sp.get("p"), 10) || 1), true);
+  return true;
+}
+window.addEventListener("popstate", () => { closeMap(); closeJmap(); searchFromUrl(); });
+// 결과 링크 공유: 휴대폰은 공유 창(카톡 등), 컴퓨터는 링크 복사
+$("shareBtn").onclick = async () => {
+  const url = location.origin + urlFor(curKeyword, 1);
+  if (navigator.share && mqMobile.matches) {
+    try { await navigator.share({ title: `${curKeyword} 관할 주민센터 | mydong.kr`, url }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  navigator.clipboard.writeText(url).then(() => toast("링크를 복사했어요"), () => prompt("아래 링크를 복사하세요", url));
 };
 
 // 검색창 안내 문구: PC는 건물명까지, 휴대폰은 폭이 좁아 짧게
@@ -1087,10 +1185,13 @@ $("jmapClose").onclick = closeJmap;
 $("jmapModal").onclick = e => { if (e.target.id === "jmapModal") closeJmap(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("jmapModal").hidden) closeJmap(); });
 
+// 공유 링크(?q=...)로 들어오면 바로 검색
+searchFromUrl();
+
 $("f").onsubmit = e => {
   e.preventDefault();
   const q = $("q").value.trim();
-  if (q.length < 2) { setMsg("2글자 이상 입력하세요.", true); return; }
+  if (q.length < 2) { setMsg(q ? "두 글자 이상 입력해 주세요." : "찾을 주소를 입력해 주세요. (예: 세종대로 209)", true); $("q").focus(); return; }
   search(q, 1);
 };
 </script>
