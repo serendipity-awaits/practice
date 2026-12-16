@@ -351,6 +351,8 @@
   .report small { display: block; margin-top: 6px; font-size: 14px; }
   .tel-src { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; color: #5e4a3a; }
   .tel-src:empty { display: none; }
+  .debug { margin: 14px 0 0; padding: 10px 12px; max-height: 360px; overflow: auto; border-radius: 10px; background: #1f1a17; color: #f3ece2;
+           font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 </style>
 </head>
@@ -698,7 +700,8 @@ function render(r) {
     else probeDetail(j).then(pr => {
       if (pr.hasHo) { status.remove(); btn.hidden = false; }
       else { status.classList.remove("loading"); status.textContent = "등록된 상세주소가 없습니다."; }
-    }, e => { status.classList.remove("loading"); status.textContent = "상세주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; });
+    }, e => { status.classList.remove("loading"); status.textContent = "상세주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; })
+      .finally(() => { if (DEBUG) showDebug(card, j); });
     btn.onclick = () => {
       box.hidden = !box.hidden;
       btn.textContent = box.hidden ? "상세주소(동·층·호) 보기 ▾" : "상세주소 접기 ▴";
@@ -917,15 +920,44 @@ function fill(sel, placeholder, items) {
 }
 
 // 검색 결과가 나오자마자 호 정보가 있는 건물인지 미리 확인 (결과는 상세주소 열 때 재사용)
+// 주소 뒤에 &debug=1 을 붙이면 상세주소 API가 실제로 돌려준 내용을 결과 카드 아래에 보여 줌 (원인 확인용)
+const DEBUG = new URLSearchParams(location.search).has("debug");
+async function detailCall(j, searchType, extra) {
+  const params = detailParams(j, searchType, extra);
+  try {
+    const r = await call("addrDetailApiJsonp.do", params);
+    (j._raw ||= []).push({ searchType, dongNm: extra && "dongNm" in extra ? extra.dongNm : "(보내지 않음)", common: r.common, juso: (r.juso || []).slice(0, 30) });
+    return r.juso || [];
+  } catch (e) {
+    (j._raw ||= []).push({ searchType, dongNm: extra && "dongNm" in extra ? extra.dongNm : "(보내지 않음)", error: e.code + " " + e.message });
+    throw e;
+  }
+}
+const hasDetail = rows => rows.some(r => r.hoNm || r.floorNm);   // 호 없이 층까지만 부여된 곳(예: "2층")도 상세주소로 봄
 function probeDetail(j) {
   return j._probe ||= (async () => {
-    const dongs = [...new Set(((await call("addrDetailApiJsonp.do", detailParams(j, "dong"))).juso || []).map(d => d.dongNm || ""))];
+    const dongs = [...new Set((await detailCall(j, "dong")).map(d => d.dongNm || ""))];
     const named = dongs.filter(Boolean);
     if (named.length) return { dongs, named, hasHo: true, emptyRows: null };
-    const emptyRows = (await call("addrDetailApiJsonp.do", detailParams(j, "floorho", { dongNm: "" }))).juso || [];
-    // 호 없이 층까지만 부여된 곳(예: "2층")도 상세주소가 있는 것으로 봄
-    return { dongs, named, hasHo: emptyRows.some(r => r.hoNm || r.floorNm), emptyRows };
+    let emptyRows = await detailCall(j, "floorho", { dongNm: "" });
+    // 빈 동 이름을 보내면 안 나오는 경우를 대비해, 동 이름 없이 한 번 더 물어봄
+    if (!hasDetail(emptyRows)) {
+      const alt = await detailCall(j, "floorho");
+      if (hasDetail(alt)) emptyRows = alt;
+    }
+    return { dongs, named, hasHo: hasDetail(emptyRows), emptyRows };
   })();
+}
+
+// 원인 확인용: 이 주소의 건물 번호와 상세주소 API 응답을 카드 아래에 그대로 보여 줌
+function showDebug(card, j) {
+  const pre = document.createElement("pre");
+  pre.className = "debug";
+  pre.textContent = "[상세주소 API 확인용]\n" + JSON.stringify({
+    건물: { admCd: j.admCd, rnMgtSn: j.rnMgtSn, udrtYn: j.udrtYn, buldMnnm: j.buldMnnm, buldSlno: j.buldSlno, bdMgtSn: j.bdMgtSn, detBdNmList: j.detBdNmList },
+    응답: j._raw || []
+  }, null, 1);
+  card.appendChild(pre);
 }
 
 async function initDetail(j, box, juris) {
@@ -1042,9 +1074,9 @@ document.querySelector("header h1 .home").onclick = e => {
 
 // ===== 검색 결과 링크 (mydong.kr/?q=세종대로+209) =====
 // 검색할 때마다 주소창을 바꿔서, 링크 공유·새로고침·뒤로가기가 되게 함
-function urlFor(q, page) {
+function urlFor(q, page, keepDebug = true) {
   if (!q) return location.pathname;
-  return location.pathname + "?q=" + encodeURIComponent(q).replace(/%20/g, "+") + (page > 1 ? "&p=" + page : "");
+  return location.pathname + "?q=" + encodeURIComponent(q).replace(/%20/g, "+") + (page > 1 ? "&p=" + page : "") + (DEBUG && keepDebug ? "&debug=1" : "");
 }
 function setUrl(q, page) {
   const url = urlFor(q, page);
@@ -1060,7 +1092,7 @@ function searchFromUrl() {
 window.addEventListener("popstate", () => { closeMap(); closeJmap(); searchFromUrl(); });
 // 결과 링크 공유: 휴대폰은 공유 창(카톡 등), 컴퓨터는 링크 복사
 $("shareBtn").onclick = async () => {
-  const url = location.origin + urlFor(curKeyword, 1);
+  const url = location.origin + urlFor(curKeyword, 1, false);
   if (navigator.share && mqMobile.matches) {
     try { await navigator.share({ title: `${curKeyword} 관할 주민센터 | mydong.kr`, url }); return; }
     catch (e) { if (e.name === "AbortError") return; }
