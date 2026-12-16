@@ -923,7 +923,8 @@ function probeDetail(j) {
     const named = dongs.filter(Boolean);
     if (named.length) return { dongs, named, hasHo: true, emptyRows: null };
     const emptyRows = (await call("addrDetailApiJsonp.do", detailParams(j, "floorho", { dongNm: "" }))).juso || [];
-    return { dongs, named, hasHo: emptyRows.some(r => r.hoNm), emptyRows };
+    // 호 없이 층까지만 부여된 곳(예: "2층")도 상세주소가 있는 것으로 봄
+    return { dongs, named, hasHo: emptyRows.some(r => r.hoNm || r.floorNm), emptyRows };
   })();
 }
 
@@ -932,11 +933,15 @@ async function initDetail(j, box, juris) {
   const full = box.querySelector(".full"), fullText = full.querySelector("span"), note = box.querySelector(".note");
   let rows = [];
 
+  const floorLabel = f => /^\d+$/.test(f) ? f + "층" : f;          // 층 이름이 숫자만 오면 "층"을 붙임
   const showFull = () => {
-    const dong = sDong.value === "__none__" ? "" : sDong.value, ho = sHo.value;
-    if (!ho) { full.hidden = true; return; }
-    const detail = [dong, ho].filter(Boolean).join(" ");
-    const addr = `${j.roadAddrPart1}, ${detail}${j.roadAddrPart2 ? " " + j.roadAddrPart2 : ""}`;
+    const dong = sDong.disabled || sDong.value === "__none__" ? "" : sDong.value;
+    if (!sHo.value) { full.hidden = true; return; }
+    const ho = sHo.value === "__none__" ? "" : sHo.value;
+    const floor = sFloor.disabled ? "" : floorLabel(sFloor.value);
+    const detail = (ho ? [dong, ho] : [dong, floor]).filter(Boolean).join(" ");
+    if (!detail) { full.hidden = true; return; }
+    const addr = `${j.roadAddrPart1}, ${detail}${j.roadAddrPart2 ? " " + j.roadAddrPart2.trim() : ""}`;
     fullText.textContent = addr;
     full.hidden = false;
     full.querySelector(".full-copy").onclick = () => copy(`${addr}\n관할: ${juris}`);
@@ -945,8 +950,16 @@ async function initDetail(j, box, juris) {
   const fillHo = () => {
     const hasFloors = !sFloor.disabled, f = sFloor.value;
     if (hasFloors && !f) { fill(sHo, "층을 먼저 선택하세요", []); full.hidden = true; return; }
-    const hos = rows.filter(r => r.hoNm && (!hasFloors || (r.floorNm || "") === f));
+    const inFloor = rows.filter(r => !hasFloors || (r.floorNm || "") === f);
+    const hos = inFloor.filter(r => r.hoNm);
+    const bare = hasFloors && inFloor.some(r => !r.hoNm);     // 이 층은 호 없이 층까지만 부여됨
+    if (!hos.length && bare) {
+      // 층까지만 있는 주소: 호는 고를 것이 없으니 바로 전체 주소를 보여 줌
+      sHo.innerHTML = `<option value="__none__">호 없음 (층까지)</option>`; sHo.disabled = true;
+      showFull(); return;
+    }
     fill(sHo, hos.length ? "호를 선택하세요" : "호 정보 없음", hos.map(r => [r.hoNm, r.hoNm]));
+    if (hos.length && bare) sHo.insertAdjacentHTML("beforeend", `<option value="__none__">호 없음 (${esc(floorLabel(f))}까지)</option>`);
     full.hidden = true;
   };
 
@@ -956,13 +969,13 @@ async function initDetail(j, box, juris) {
       rows = preloaded || (await call("addrDetailApiJsonp.do", detailParams(j, "floorho", { dongNm: dong }))).juso || [];
       const floors = [...new Set(rows.map(r => r.floorNm || ""))].filter(Boolean);
       if (floors.length) {
-        fill(sFloor, "층을 선택하세요", floors.map(f => [f, f]));
+        fill(sFloor, "층을 선택하세요", floors.map(f => [f, floorLabel(f)]));
         fill(sHo, "층을 먼저 선택하세요", []);
       } else {
         fill(sFloor, "층 정보 없음", []);
         fillHo();
       }
-      if (!rows.some(r => r.hoNm)) note.textContent = "등록된 상세주소가 없습니다.";
+      if (!rows.some(r => r.hoNm || r.floorNm)) note.textContent = "등록된 상세주소가 없습니다.";
     } catch (e) { fill(sFloor, "불러오지 못했어요", []); note.textContent = "상세주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; }
   };
 
