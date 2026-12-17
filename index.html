@@ -53,9 +53,8 @@
   ]
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
     --bg: #F7F2E4;
@@ -71,7 +70,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     font-weight: 500; letter-spacing: -0.02em;
   }
   .wrap { max-width: 920px; margin: 0 auto; padding: 36px 16px 60px; }
@@ -257,7 +256,7 @@
   .placelist b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
   .placelist small { font-size: 14px; color: var(--sub); }
   .placelist .empty { color: var(--sub); cursor: default; font-size: 14px; }
-  .placetag { padding: 4px 10px; border-radius: 8px; background: var(--accent); color: #fff; font: 700 12px "Noto Sans KR", sans-serif;
+  .placetag { padding: 4px 10px; border-radius: 8px; background: var(--accent); color: #fff; font: 700 12px inherit;
               white-space: nowrap; transform: translateY(-34px); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
   #map { width: 100%; height: min(60vh, 520px); background: #eee; }
   .mapfoot { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line); }
@@ -354,6 +353,171 @@
   .debug { margin: 14px 0 0; padding: 10px 12px; max-height: 360px; overflow: auto; border-radius: 10px; background: #1f1a17; color: #f3ece2;
            font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* ===================================================================
+     디자인 다듬기 (2026-12)
+     - 색은 그대로(와인·크림), 굵기·테두리를 덜어 내고 여백을 넓힘
+     - 움직임: 짧고(150~350ms) 끝이 부드러운 ease-out, 누르면 살짝 눌림
+     - 마우스가 있는 기기에서만 hover 효과 (휴대폰에서 색이 남는 문제 방지)
+     - '동작 줄이기' 설정을 켠 사용자에게는 움직임 없음
+     =================================================================== */
+  :root {
+    --line: #E9DCC8;
+    --line-strong: #DCCAB0;
+    --ink: #2B2019;
+    --sub: #75614F;
+    --ease-out: cubic-bezier(.23, 1, .32, 1);
+    --shadow-sm: 0 1px 2px rgba(74, 14, 28, .05);
+    --shadow-md: 0 1px 2px rgba(74, 14, 28, .04), 0 8px 24px -8px rgba(74, 14, 28, .12);
+    --r-sm: 10px; --r-md: 14px; --r-lg: 20px;
+  }
+  body { font-weight: 450; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  .wrap { max-width: 880px; padding: 56px 20px 72px; }
+
+  /* 머리글: 크게, 숨 쉴 틈 있게 */
+  header h1 { font-size: 40px; font-weight: 800; line-height: 1.2; letter-spacing: -0.035em; }
+  header p { margin: 12px 0 28px; font-size: 17px; font-weight: 450; color: var(--sub); line-height: 1.55; }
+  header p small { margin-top: 6px; font-size: 14px; opacity: 1; color: #8B7663; }
+
+  /* 검색창: 입력칸과 단추를 한 덩어리로 */
+  form#f { gap: 6px; padding: 6px; background: #fff; border: 1px solid var(--line-strong); border-radius: 18px;
+           box-shadow: var(--shadow-md); transition: border-color .2s var(--ease-out), box-shadow .2s var(--ease-out); }
+  form#f:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(106, 22, 41, .10), var(--shadow-md); }
+  #q { padding: 14px 16px; font-size: 18px; font-weight: 600; border: 0; border-radius: 12px; background: transparent; }
+  #q:focus { box-shadow: none; }
+  #q::placeholder { color: #A08C79; font-weight: 450; }
+  form#f .btn { padding: 0 30px; font-size: 17px; border-radius: 13px; }
+  .btn { font-weight: 700; letter-spacing: -0.01em; }
+
+  .examples { margin: 14px 4px 0; gap: 8px; }
+  .examples button { min-height: 40px; padding: 0 16px; font-weight: 600; border-color: var(--line); background: transparent; }
+
+  .mapfind { margin-top: 12px; padding: 13px 16px; border: 1px solid var(--line-strong); border-radius: var(--r-md);
+             background: rgba(255, 255, 255, .55); font-size: 15px; font-weight: 600; color: var(--ink); box-shadow: var(--shadow-sm); }
+  .mapfind b { font-weight: 700; }
+
+  /* 결과 줄 */
+  .resbar { margin: 28px 2px 14px; }
+  #msg { font-size: 15px; font-weight: 500; }
+  .mini { min-height: 40px; padding: 6px 14px; font-size: 14.5px; font-weight: 600; border-radius: var(--r-sm); border-color: var(--line); }
+  .sort label { font-weight: 600; }
+
+  /* 결과 카드 */
+  .card { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 0 28px 26px; margin-bottom: 16px; box-shadow: var(--shadow-md); }
+  .card.exact { border: 1px solid rgba(106, 22, 41, .45); }
+  .card-head { margin: 0 -28px 22px; padding: 10px 28px; }
+  .card-head .ch-dong b { font-weight: 800; }
+  .card-head .match { font-weight: 600; }
+  .road { font-size: 21px; font-weight: 650; letter-spacing: -0.025em; }
+  .road .lbl, .center .lbl { font-weight: 600; font-size: 13px; border-radius: 7px; }
+  .meta { font-size: 16px; }
+  .meta b, .rel b { font-weight: 650; }
+  .center { margin-top: 20px; padding-top: 20px; }
+  .center b { font-weight: 650; }
+  .hdong { padding: 16px 18px; border: 1px solid #E6D4B4; border-radius: var(--r-md); }
+  .hdong small { font-weight: 600; }
+  .hdong strong { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+  .hdong em { font-weight: 600; }
+  .tel { font-weight: 700; border-color: #E6D4B4; box-shadow: var(--shadow-sm); }
+  .tel-lbl { font-weight: 700; }
+  .actions { margin-top: 24px; padding-top: 20px; }
+  .btn.sm { min-height: 42px; font-weight: 650; border-radius: var(--r-sm); }
+  .detail { border-style: solid; border-color: var(--line); border-radius: var(--r-md); background: #FFFCF6; }
+  select { font-weight: 600; border-width: 1px; border-color: var(--line-strong); border-radius: 12px; }
+  select:focus { box-shadow: 0 0 0 4px rgba(106, 22, 41, .10); }
+  .full { font-weight: 700; border-radius: 12px; }
+  .noresult { border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-md); padding: 20px 22px; }
+  .noresult h2 { font-weight: 800; }
+
+  /* 안내 */
+  .guide { margin-top: 64px; }
+  .guide h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+  .guide h3 { font-weight: 700; }
+  .guide summary { font-weight: 650; }
+  .report-btn { border-width: 1px; font-weight: 650; box-shadow: var(--shadow-sm); }
+
+  /* 지도 창 */
+  .mapbox { border-radius: var(--r-lg); box-shadow: 0 24px 64px -12px rgba(30, 10, 15, .35); }
+  .maphead b { font-weight: 800; }
+  .mapsearch input { border-width: 1px; border-color: var(--line-strong); }
+  .gpsbtn { border-width: 1px; font-weight: 600; }
+
+  /* ---------- 움직임 ---------- */
+  .btn, .mini, .examples button, .mapfind, .tel, .tel-copy, .report-btn, .qclear, .gpsbtn, .mapx, .placelist li {
+    transition: background-color .16s var(--ease-out), color .16s var(--ease-out), border-color .16s var(--ease-out),
+                box-shadow .16s var(--ease-out), transform .16s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active, .mini:active, .examples button:active, .mapfind:active, .tel:active, .tel-copy:active,
+  .report-btn:active, .gpsbtn:active { transform: scale(.97); }
+  .qclear:active { transform: translateY(-50%) scale(.92); }
+
+  /* hover 는 마우스가 있는 기기에서만: 터치 기기에서는 누른 뒤 색이 남지 않게 원래 모습으로 */
+  @media (hover: none) {
+    .btn:hover { background: var(--accent); }
+    .btn.ghost:hover { background: var(--chip); color: var(--ink); }
+    .examples button:hover { border-color: var(--line); color: var(--ink); background: transparent; }
+    .mini:hover { border-color: var(--line); color: var(--ink); background: #fff; }
+    .mini.map:hover { color: var(--accent-dark); }
+    .mapfind:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, .55); color: var(--ink); }
+    .mapfind:hover b { color: var(--accent); }
+    .tel:hover { background: #fff; color: var(--accent-dark); border-color: #E6D4B4; }
+    .report-btn:hover { background: #fff; color: var(--accent-dark); }
+    .gpsbtn:hover { background: #fff; color: var(--accent); }
+    .qclear:hover { background: transparent; color: var(--sub); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { background: var(--accent-dark); }
+    .btn.ghost:hover { background: #EBDCC6; color: var(--ink); }
+    .examples button:hover, .mini:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
+    .mapfind:hover { border-color: var(--accent); background: #fff; color: var(--ink); }
+    .mapfind:hover b { color: var(--accent); }
+    .tel:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .report-btn:hover { background: var(--accent); color: #fff; }
+    .gpsbtn:hover { background: var(--accent); color: #fff; }
+    .card { transition: box-shadow .25s var(--ease-out); }
+  }
+
+  /* 결과가 나올 때: 살짝 아래에서 떠오르며 나타남 (앞 카드부터 차례로) */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+  #list .card, #list .similar-head, .noresult:not([hidden]), #resNotice:not([hidden]), #resReport:not([hidden]) { animation: rise .38s var(--ease-out) both; }
+  #list > :nth-child(2) { animation-delay: .04s; } #list > :nth-child(3) { animation-delay: .08s; }
+  #list > :nth-child(4) { animation-delay: .12s; } #list > :nth-child(n+5) { animation-delay: .16s; }
+  .detail:not([hidden]) { animation: rise .3s var(--ease-out) both; }
+  .full:not([hidden]) { animation: fadein .25s var(--ease-out) both; }
+  .guide details[open] > :not(summary) { animation: rise .3s var(--ease-out) both; }
+  .guide summary::after { transition: transform .25s var(--ease-out); }
+  .mapmodal:not([hidden]) { animation: fadein .2s var(--ease-out) both; }
+  .mapmodal:not([hidden]) .mapbox { animation: pop .28s var(--ease-out) both; }
+  .toast { transition: opacity .2s var(--ease-out), transform .3s var(--ease-out); }
+
+  /* 키보드로 움직일 때만 보이는 초점 표시 */
+  :where(button, a, select, summary, input[type=radio]):focus-visible { outline: 3px solid rgba(106, 22, 41, .35); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .btn:active, .mini:active, .examples button:active, .mapfind:active, .tel:active, .tel-copy:active, .report-btn:active, .gpsbtn:active { transform: none; }
+  }
+
+  /* 휴대폰 */
+  @media (max-width: 640px) {
+    .wrap { padding: 32px 16px 56px; }
+    header h1 { font-size: 27px; line-height: 1.3; }
+    header p { margin: 8px 0 20px; font-size: 15px; }
+    header p small { font-size: 13.5px; }
+    form#f { padding: 5px; border-radius: 16px; }
+    #q { padding: 12px 10px 12px 12px; font-size: 16.5px; }
+    form#f .btn { padding: 0 18px; font-size: 16px; border-radius: 12px; }
+    .mapfind { font-size: 15px; }
+    .resbar { margin: 22px 2px 12px; }
+    .card { padding: 0 16px 20px; border-radius: 18px; }
+    .card-head { margin: 0 -16px 16px; padding: 8px 16px; }
+    .road { font-size: 18px; }
+    .hdong strong { font-size: 28px; }
+    .guide { margin-top: 40px; }
+  }
 </style>
 </head>
 <body>
