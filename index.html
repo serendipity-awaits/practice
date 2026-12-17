@@ -203,6 +203,14 @@
   .no-ho.loading { background: transparent; font-weight: 500;  color: var(--sub); }
   .detail { margin-top: 14px; padding: 16px; border-radius: 14px; background: #fff; border: 1px dashed var(--line); }
   .detail[hidden] { display: none; }
+  .manual { margin-top: 14px; padding: 16px; border-radius: 14px; background: #fff; border: 1px dashed var(--line); }
+  .manual[hidden] { display: none; }
+  .manual input {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink);
+    background: #fffdf9; border: 2px solid var(--line); border-radius: 12px;
+  }
+  .manual input:focus { outline: none; border-color: var(--accent); }
+  .manual input::placeholder { color: #b9a691; font-weight: 500; }
   .selects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .selects label { display: block; font-size: 14px; font-weight: 700; color: var(--sub); margin: 0 0 4px 4px; }
   select {
@@ -314,7 +322,7 @@
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .actions .btn { padding: 11px 8px; font-size: 15px; }
-    .actions .detail-btn, .actions .no-ho { grid-column: 1 / -1; text-align: center; }
+    .actions .detail-btn, .actions .no-ho, .actions .manual-btn { grid-column: 1 / -1; text-align: center; }
     .selects { grid-template-columns: 1fr; }
   }
 
@@ -677,6 +685,7 @@ function render(r) {
         <button type="button" class="btn sm ghost copy-jibun">지번주소 복사</button>
         <button type="button" class="btn sm ghost detail-btn" hidden>상세주소(동·층·호) 보기 ▾</button>
         <span class="no-ho loading">상세주소 확인 중…</span>
+        <button type="button" class="btn sm ghost manual-btn" hidden>층·호 직접 입력 ▾</button>
       </div>
       <div class="detail" hidden>
         <div class="selects">
@@ -686,6 +695,15 @@ function render(r) {
         </div>
         <div class="full" hidden><span></span><button type="button" class="btn sm full-copy">복사</button></div>
         <div class="note"></div>
+      </div>
+      <div class="manual" hidden>
+        <div class="selects">
+          <div><label>동 (있으면)</label><input class="m-dong" maxlength="12" autocomplete="off" placeholder="예: 101동" aria-label="동 직접 입력"></div>
+          <div><label>층</label><input class="m-floor" maxlength="8" autocomplete="off" placeholder="예: 2층, 지하1층" aria-label="층 직접 입력"></div>
+          <div><label>호</label><input class="m-ho" maxlength="12" autocomplete="off" placeholder="예: 201호" aria-label="호 직접 입력"></div>
+        </div>
+        <div class="full" hidden><span></span><button type="button" class="btn sm full-copy">복사</button></div>
+        <div class="note">아직 공식 상세주소 목록에 없어서 직접 입력한 주소예요. 전입신고 등에 쓰기 전에 주소정보누리집이나 건축물대장에서 맞는지 확인해 주세요.</div>
       </div>`;
     const juris = `${j.siNm} ${j.sggNm} ${hdong}`.trim();
     card.querySelectorAll(".telblock").forEach((tb, i) =>
@@ -696,10 +714,17 @@ function render(r) {
     card.querySelector(".copy-jibun").onclick = () => copy(j.jibunAddr);
     const btn = card.querySelector(".detail-btn"), box = card.querySelector(".detail");
     const status = card.querySelector(".no-ho");
+    const manualBtn = card.querySelector(".manual-btn"), manualBox = card.querySelector(".manual");
+    manualBtn.onclick = () => {
+      manualBox.hidden = !manualBox.hidden;
+      manualBtn.textContent = manualBox.hidden ? "층·호 직접 입력 ▾" : "직접 입력 접기 ▴";
+      if (!manualBox.hidden && !manualBox.dataset.ready) { manualBox.dataset.ready = "1"; initManual(j, manualBox, juris); }
+      if (!manualBox.hidden) manualBox.querySelector(".m-floor").focus();
+    };
     if (j._noRoad) { status.classList.remove("loading"); status.textContent = "등록된 상세주소가 없습니다."; }
     else probeDetail(j).then(pr => {
       if (pr.hasHo) { status.remove(); btn.hidden = false; }
-      else { status.classList.remove("loading"); status.textContent = "등록된 상세주소가 없습니다."; }
+      else { status.classList.remove("loading"); status.textContent = "등록된 상세주소가 없습니다."; manualBtn.hidden = false; }
     }, e => { status.classList.remove("loading"); status.textContent = "상세주소를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; })
       .finally(() => { if (DEBUG) showDebug(card, j); });
     btn.onclick = () => {
@@ -1034,6 +1059,37 @@ async function initDetail(j, box, juris) {
   };
   sFloor.onchange = fillHo;
   sHo.onchange = showFull;
+}
+
+// ===== 상세주소 직접 입력 (상세주소 API에 아직 없는 건물용) =====
+// 숫자만 넣으면 "동·층·호"를 붙이고, B1·-1·지하1 은 "지하1층"으로 맞춤
+function normDong(v) { v = v.replace(/\s+/g, ""); return /^\d+$/.test(v) ? v + "동" : v; }
+function normFloor(v) {
+  v = v.replace(/\s+/g, "").replace(/층$/, "");
+  if (!v) return "";
+  const under = v.match(/^(?:b|B|-|지하)(\d+)$/);
+  if (under) return "지하" + under[1] + "층";
+  return v + "층";
+}
+function normHo(v) { v = v.replace(/\s+/g, ""); return !v || /호$/.test(v) ? v : v + "호"; }
+// 공식 표기 순서: 동 + 호 (호가 있으면 층은 쓰지 않음), 호가 없으면 동 + 층
+function manualDetail(dong, floor, ho) {
+  const d = normDong(dong), f = normFloor(floor), h = normHo(ho);
+  if (!f && !h) return "";
+  return (h ? [d, h] : [d, f]).filter(Boolean).join(" ");
+}
+function initManual(j, box, juris) {
+  const inputs = [".m-dong", ".m-floor", ".m-ho"].map(c => box.querySelector(c));
+  const full = box.querySelector(".full"), fullText = full.querySelector("span");
+  const update = () => {
+    const detail = manualDetail(...inputs.map(i => i.value));
+    if (!detail) { full.hidden = true; return; }
+    const addr = `${j.roadAddrPart1}, ${detail}${j.roadAddrPart2 ? " " + j.roadAddrPart2.trim() : ""}`;
+    fullText.textContent = addr;
+    full.hidden = false;
+    full.querySelector(".full-copy").onclick = () => copy(`${addr}\n관할: ${juris}`);
+  };
+  inputs.forEach(i => i.addEventListener("input", update));
 }
 
 // 피드백·오류 신고: 구글 설문지를 열고, "검색한 주소" 칸에 검색어와 화면에 나온 행정동·전화번호를 미리 채운다
